@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VetVordle - Tierarzt Wortspiel</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: #78b943;
+      font-family: 'Helvetica Neue', Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .game {
+      max-width: 500px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 8px 10px;
+    }
+
+    /* Header with logo */
+    header {
+      width: 100%;
+      text-align: center;
+      border-bottom: 2px solid rgba(0,0,0,0.15);
+      padding: 10px 0 8px;
+      margin-bottom: 10px;
+      position: relative;
+    }
+
+    header h1 {
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: 3px;
+      color: #1a1a1a;
+    }
+
+    header p {
+      font-size: 0.85rem;
+      color: #1a1a1a;
+      opacity: 0.7;
+      margin-top: 4px;
+    }
+
+    .logo {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      height: 44px;
+      width: auto;
+      border-radius: 6px;
+    }
+
+    /* Hint row */
+    .hint-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .hint {
+      background: rgba(255,255,255,0.3);
+      padding: 7px 18px;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      color: #1a1a1a;
+      font-weight: 500;
+    }
+
+    .hint strong { font-weight: 800; }
+
+    .tip-btn {
+      padding: 7px 14px;
+      border: 2px solid rgba(255,255,255,0.6);
+      border-radius: 20px;
+      background: rgba(255,255,255,0.15);
+      color: #1a1a1a;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .tip-btn:hover { background: rgba(255,255,255,0.4); }
+    .tip-btn.used { opacity: 0.5; border-style: dashed; }
+
+    /* Board */
+    .board {
+      display: grid;
+      grid-template-rows: repeat(6, auto);
+      gap: 5px;
+      margin-bottom: 16px;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: repeat(5, 62px);
+      gap: 5px;
+    }
+
+    .tile {
+      width: 62px;
+      height: 62px;
+      border: 2px solid #c8c8c8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      font-weight: 700;
+      color: #1a1a1a;
+      background: #fff;
+      text-transform: uppercase;
+      user-select: none;
+    }
+
+    .tile.filled { border-color: #888; animation: pop 0.1s ease; }
+    .tile.correct { background: #2e7d32; border-color: #2e7d32; color: #fff; }
+    .tile.present { background: #c9b458; border-color: #c9b458; color: #fff; }
+    .tile.absent  { background: #787c7e; border-color: #787c7e; color: #fff; }
+
+    @keyframes pop {
+      0% { transform: scale(1); } 50% { transform: scale(1.12); } 100% { transform: scale(1); }
+    }
+    @keyframes flip {
+      0% { transform: rotateX(0deg); } 45% { transform: rotateX(90deg); }
+      55% { transform: rotateX(90deg); } 100% { transform: rotateX(0deg); }
+    }
+    @keyframes shake {
+      0%,100% { transform: translateX(0); } 10%,50%,90% { transform: translateX(-5px); }
+      30%,70% { transform: translateX(5px); }
+    }
+    @keyframes bounce {
+      0%,20% { transform: translateY(0); } 40% { transform: translateY(-25px); }
+      50% { transform: translateY(4px); } 60% { transform: translateY(-12px); }
+      80% { transform: translateY(2px); } 100% { transform: translateY(0); }
+    }
+
+    .row.shake   { animation: shake 0.4s ease; }
+    .tile.flip   { animation: flip 0.5s ease forwards; }
+    .tile.bounce { animation: bounce 0.8s ease; }
+
+    /* Keyboard */
+    .keyboard { width: 100%; max-width: 500px; }
+    .kb-row { display: flex; justify-content: center; gap: 4px; margin-bottom: 5px; }
+
+    .key {
+      height: 56px; min-width: 34px; padding: 0 6px;
+      border: none; border-radius: 5px; background: #e2e2e2; color: #1a1a1a;
+      font-size: 0.9rem; font-weight: 700; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      text-transform: uppercase; user-select: none;
+      transition: background 0.3s, color 0.3s;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .key:active { transform: scale(0.95); }
+    .key.wide { min-width: 58px; font-size: 0.72rem; }
+    .key.correct { background: #2e7d32; color: #fff; }
+    .key.present { background: #c9b458; color: #fff; }
+    .key.absent  { background: #787c7e; color: #fff; }
+
+    /* Toast */
+    .toast {
+      position: fixed; top: 70px; left: 50%; transform: translateX(-50%);
+      background: #1a1a1a; color: #fff; padding: 12px 22px; border-radius: 6px;
+      font-weight: 700; font-size: 0.95rem; z-index: 300;
+      opacity: 0; transition: opacity 0.3s; pointer-events: none; white-space: nowrap;
+    }
+    .toast.show { opacity: 1; }
+
+    /* Overlays */
+    .overlay {
+      display: none; position: fixed; inset: 0; z-index: 200;
+      align-items: center; justify-content: center;
+    }
+    .overlay.show { display: flex; }
+    .overlay-bg { position: absolute; inset: 0; background: rgba(0,0,0,0.55); }
+
+    #fireworks {
+      position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 1;
+    }
+
+    /* Dog head popup */
+    @keyframes dogPopIn {
+      0%   { transform: scale(0) rotate(-8deg); opacity: 0; }
+      60%  { transform: scale(1.08) rotate(2deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0); opacity: 1; }
+    }
+
+    .dog-popup { position: relative; z-index: 2; animation: dogPopIn 0.5s ease forwards; width: 280px; }
+
+    .dog-ear {
+      position: absolute; width: 58px; height: 85px;
+      background: #d4b896; border-radius: 42% 42% 50% 50%;
+      z-index: 0; box-shadow: 0 3px 10px rgba(0,0,0,0.15);
+    }
+    .dog-ear.left  { top: 10px; left: 8px; transform: rotate(-14deg); }
+    .dog-ear.right { top: 10px; right: 8px; transform: rotate(14deg); }
+
+    .dog-face {
+      position: relative; z-index: 1; background: #fff;
+      border-radius: 50% 50% 38% 38%; padding: 32px 24px 28px;
+      text-align: center; box-shadow: 0 10px 40px rgba(0,0,0,0.25);
+    }
+
+    .dog-eyes { display: flex; justify-content: center; gap: 44px; margin-bottom: 10px; }
+    .dog-eye {
+      width: 22px; height: 22px; background: #333;
+      border-radius: 50%; position: relative;
+    }
+    .dog-eye::after {
+      content: ''; position: absolute; width: 7px; height: 7px;
+      background: #fff; border-radius: 50%; top: 3px; right: 4px;
+    }
+
+    .dog-nose {
+      width: 26px; height: 18px; background: #333;
+      border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%; margin: 0 auto 4px;
+    }
+
+    .dog-mouth {
+      width: 22px; height: 10px; border-bottom: 2.5px solid #999;
+      border-radius: 0 0 50% 50%; margin: 0 auto 16px;
+    }
+
+    .dog-face h2 { font-size: 1.4rem; color: #1a1a1a; margin-bottom: 2px; }
+    .dog-face .genius { font-size: 0.85rem; color: #555; margin-bottom: 6px; }
+    .dog-face .points { font-size: 1.8rem; font-weight: 800; color: #2e7d32; margin-bottom: 4px; }
+    .dog-face .sub { font-size: 0.85rem; color: #666; margin-bottom: 16px; }
+    .dog-face button,
+    .lose-popup button {
+      padding: 11px 28px; font-size: 1rem; font-weight: 700;
+      background: #2e7d32; color: #fff; border: none; border-radius: 8px;
+      cursor: pointer; transition: background 0.2s;
+    }
+    .dog-face button:hover, .lose-popup button:hover { background: #256b29; }
+
+    /* Lose popup */
+    .lose-popup {
+      position: relative; z-index: 2; background: #fff; border-radius: 14px;
+      padding: 32px 28px; text-align: center; max-width: 340px; width: 90%;
+      color: #1a1a1a; box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+      animation: dogPopIn 0.4s ease forwards;
+    }
+    .lose-popup h2 { font-size: 1.5rem; margin-bottom: 8px; }
+    .lose-popup .word {
+      font-size: 1.6rem; font-weight: 800; color: #c0392b;
+      letter-spacing: 4px; margin-bottom: 6px;
+    }
+    .lose-popup .sub { font-size: 0.9rem; color: #666; margin-bottom: 20px; }
+
+    /* Tip confirm popup */
+    .tip-confirm-popup {
+      position: relative; z-index: 2; background: #fff; border-radius: 14px;
+      padding: 28px 24px; text-align: center; max-width: 340px; width: 90%;
+      color: #1a1a1a; box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+      animation: dogPopIn 0.3s ease forwards;
+    }
+    .tip-confirm-popup .warn-icon {
+      font-size: 2.4rem; margin-bottom: 10px;
+    }
+    .tip-confirm-popup p {
+      font-size: 1rem; margin-bottom: 20px; color: #333; line-height: 1.5;
+    }
+    .tip-confirm-popup .penalty {
+      font-weight: 800; color: #c0392b;
+    }
+    .tip-confirm-btns {
+      display: flex; gap: 10px; justify-content: center;
+    }
+    .tip-confirm-btns button {
+      padding: 10px 20px; font-size: 0.95rem; font-weight: 700;
+      border: none; border-radius: 8px; cursor: pointer; transition: background 0.2s;
+    }
+    .btn-confirm { background: #2e7d32; color: #fff; }
+    .btn-confirm:hover { background: #256b29; }
+    .btn-cancel { background: #e2e2e2; color: #333; }
+    .btn-cancel:hover { background: #ccc; }
+
+    /* Tip detail popup */
+    .tip-detail-popup {
+      position: relative; z-index: 2; background: #fff; border-radius: 14px;
+      padding: 32px 28px 28px; text-align: center; max-width: 360px; width: 90%;
+      color: #1a1a1a; box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+      animation: dogPopIn 0.3s ease forwards;
+    }
+    .tip-detail-popup h3 {
+      font-size: 1.2rem; margin-bottom: 14px; color: #2e7d32;
+    }
+    .tip-detail-popup .tip-text {
+      font-size: 1.05rem; color: #333; line-height: 1.6; margin-bottom: 8px;
+    }
+    .tip-close {
+      position: absolute; top: 10px; right: 14px;
+      background: none; border: none; font-size: 1.5rem;
+      color: #999; cursor: pointer; line-height: 1; padding: 4px;
+    }
+    .tip-close:hover { color: #333; }
+
+    /* Fun fact popup */
+    .fact-popup {
+      position: relative; z-index: 2; background: #fff; border-radius: 14px;
+      padding: 32px 28px 28px; text-align: center; max-width: 360px; width: 90%;
+      color: #1a1a1a; box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+      animation: dogPopIn 0.5s ease forwards;
+    }
+    .fact-popup .fact-icon { font-size: 2.6rem; margin-bottom: 8px; }
+    .fact-popup h3 { font-size: 1.25rem; color: #2e7d32; margin-bottom: 12px; }
+    .fact-popup p { font-size: 1rem; color: #333; line-height: 1.6; margin-bottom: 22px; }
+    .fact-popup button {
+      padding: 11px 32px; font-size: 1rem; font-weight: 700;
+      background: #2e7d32; color: #fff; border: none; border-radius: 8px;
+      cursor: pointer; transition: background 0.2s;
+    }
+    .fact-popup button:hover { background: #256b29; }
+
+    /* Responsive */
+    @media (max-width: 400px) {
+      .row { grid-template-columns: repeat(5, 54px); }
+      .tile { width: 54px; height: 54px; font-size: 1.6rem; }
+      .key { height: 48px; min-width: 26px; font-size: 0.78rem; }
+      .key.wide { min-width: 46px; }
+      header h1 { font-size: 1.6rem; }
+      .logo { height: 36px; }
+      .dog-popup { width: 250px; }
+      .dog-face { padding: 28px 18px 22px; }
+    }
+
+    @media (max-width: 340px) {
+      .row { grid-template-columns: repeat(5, 48px); gap: 4px; }
+      .tile { width: 48px; height: 48px; font-size: 1.4rem; }
+      .key { height: 44px; min-width: 22px; font-size: 0.7rem; padding: 0 4px; }
+      .key.wide { min-width: 40px; }
+      .dog-popup { width: 220px; }
+      .logo { height: 30px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="game">
+    <header>
+      <h1>VETVORDLE</h1>
+      <p>Errate das Tierarzt-Wort in 6 Versuchen</p>
+      <img class="logo" src="https://inuvet.com/cdn/shop/files/Inuvet_Logo_20x20mm_RGB_180x.png?v=1721907935" alt="Inuvet">
+    </header>
+    <div class="hint-row">
+      <div class="hint"><strong>Tipp:</strong> <span id="hint-text"></span></div>
+      <button class="tip-btn" id="tip-btn" onclick="onTipClick()">Zusatztipp</button>
+    </div>
+    <div class="board" id="board"></div>
+    <div class="keyboard" id="keyboard"></div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- Tip confirm overlay -->
+  <div class="overlay" id="tip-confirm-overlay">
+    <div class="overlay-bg" onclick="cancelTip()"></div>
+    <div class="tip-confirm-popup">
+      <div class="warn-icon">&#9888;</div>
+      <p>Fuer diesen Zusatztipp werden dir <span class="penalty">10 Punkte</span> abgezogen!</p>
+      <div class="tip-confirm-btns">
+        <button class="btn-confirm" onclick="confirmTip()">Tipp anzeigen</button>
+        <button class="btn-cancel" onclick="cancelTip()">Abbrechen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tip detail overlay -->
+  <div class="overlay" id="tip-detail-overlay">
+    <div class="overlay-bg" onclick="closeTip()"></div>
+    <div class="tip-detail-popup">
+      <button class="tip-close" onclick="closeTip()">&#10005;</button>
+      <h3>Zusatztipp (-10 Punkte)</h3>
+      <div class="tip-text" id="tip-detail-text"></div>
+    </div>
+  </div>
+
+  <!-- Win overlay -->
+  <div class="overlay" id="win-overlay">
+    <div class="overlay-bg"></div>
+    <canvas id="fireworks"></canvas>
+    <div class="dog-popup">
+      <div class="dog-ear left"></div>
+      <div class="dog-ear right"></div>
+      <div class="dog-face">
+        <div class="dog-eyes"><div class="dog-eye"></div><div class="dog-eye"></div></div>
+        <div class="dog-nose"></div>
+        <div class="dog-mouth"></div>
+        <h2>Gewonnen!</h2>
+        <div class="genius" id="win-genius"></div>
+        <div class="points" id="win-points"></div>
+        <div class="sub" id="win-sub"></div>
+        <button onclick="restartGame()">Nochmal spielen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fun fact overlay (after fireworks) -->
+  <div class="overlay" id="fact-overlay">
+    <div class="overlay-bg"></div>
+    <div class="fact-popup">
+      <div class="fact-icon">&#127793;</div>
+      <h3>Wusstest du schon?</h3>
+      <p>Alle Inuvet Produkte, inklusive Verpackungen, sind zu 100% biologisch abbaubar!</p>
+      <button onclick="closeFact()">Weiter</button>
+    </div>
+  </div>
+
+  <!-- Lose overlay -->
+  <div class="overlay" id="lose-overlay">
+    <div class="overlay-bg"></div>
+    <div class="lose-popup">
+      <h2>Verloren!</h2>
+      <div class="sub">Das gesuchte Wort war:</div>
+      <div class="word" id="lose-word"></div>
+      <div class="sub" id="lose-hint"></div>
+      <button onclick="restartGame()">Nochmal spielen</button>
+    </div>
+  </div>
+
+  <script>
+    // ── Wortliste: 100 tiermedizinische 5-Buchstaben-Begriffe ──
+    const WORDS = [
+      'NIERE','LEBER','MAGEN','ORGAN','BLASE','AORTA','SEHNE','ADERN','PFOTE','KLAUE',
+      'HUFEN','ZUNGE','OHREN','LEFZE','TATZE','FEDER','FELLE','SPORN','GALLE','RIPPE',
+      'AFTER','RINDE','FLORA','PULPA','TUMOR','VIRUS','KOLIK','DRUSE','KREBS','WUNDE',
+      'ZYSTE','NARBE','GICHT','ABORT','EKZEM','POLYP','EITER','MILBE','ZECKE','LARVE',
+      'KEIME','PILZE','SPORE','NADEL','BINDE','SONDE','PROBE','LABOR','SALBE','PASTE',
+      'SERUM','DOSIS','BOLUS','PUDER','TROPF','LASER','STICH','TITER','IMPFE','CHLOR',
+      'ZUCHT','STALL','HERDE','WELPE','KATER','STUTE','HENNE','BULLE','MILCH','BRUCH',
+      'TONUS','FOKUS','GENOM','STUHL','STAMM','BORKE','TOXIN','BISSE','RISSE','LUNGE',
+      'BRUST','BAUCH','NABEL','WATTE','FADEN','LANZE','ENZYM','SINUS','ILEUS','PARVO',
+      'MAUKE','BEULE','ZANGE','LEINE','SPALT','LUPUS','WOLLE','PELZE','RASSE','SPRAY'
+    ];
+
+    // ── Kurz-Tipps (immer sichtbar) ──
+    const HINTS = {
+      NIERE:'Filterorgan',   LEBER:'Entgifter',      MAGEN:'Verdauung',      ORGAN:'Koerperteil',
+      BLASE:'Harnspeicher',  AORTA:'Hauptader',      SEHNE:'Muskelband',     ADERN:'Blutbahnen',
+      PFOTE:'Tierfuss',      KLAUE:'Kralle',         HUFEN:'Hornschuh',      ZUNGE:'Schleckorgan',
+      OHREN:'Lauscher',      LEFZE:'Tierlippe',      TATZE:'Pranke',         FEDER:'Vogelkleid',
+      FELLE:'Tierhaut',      SPORN:'Hornfortsatz',   GALLE:'Bitterstoff',    RIPPE:'Brustkorb',
+      AFTER:'Koerperende',   RINDE:'Hirnschicht',    FLORA:'Darmwelt',       PULPA:'Zahnmark',
+      TUMOR:'Geschwulst',    VIRUS:'Erreger',        KOLIK:'Bauchkrampf',    DRUSE:'Pferdeleiden',
+      KREBS:'Zellwucherung', WUNDE:'Verletzung',     ZYSTE:'Hohlraum',       NARBE:'Heilungsmal',
+      GICHT:'Gelenkschmerz', ABORT:'Fehlgeburt',     EKZEM:'Hautleiden',     POLYP:'Schleimhaut',
+      EITER:'Wundsekret',    MILBE:'Spinnentier',    ZECKE:'Blutsauger',     LARVE:'Vorstufe',
+      KEIME:'Bakterien',     PILZE:'Sporentraeger',  SPORE:'Pilzkeim',       NADEL:'Spritze',
+      BINDE:'Verband',       SONDE:'Messfuehler',    PROBE:'Bluttest',       LABOR:'Praxisraum',
+      SALBE:'Heilcreme',     PASTE:'Zahnpflege',     SERUM:'Blutplasma',     DOSIS:'Arzneimenge',
+      BOLUS:'Futterball',    PUDER:'Streumittel',    TROPF:'Infusion',       LASER:'Lichtstrahl',
+      STICH:'Einstich',      TITER:'Antikoerper',    IMPFE:'Schutzspritze',  CHLOR:'Halogen',
+      ZUCHT:'Aufzucht',      STALL:'Unterkunft',     HERDE:'Tiergruppe',     WELPE:'Hundebaby',
+      KATER:'Stubentiger',   STUTE:'Pferdemutter',   HENNE:'Glucke',         BULLE:'Zuchtrind',
+      MILCH:'Kuhtrank',      BRUCH:'Fraktur',        TONUS:'Spannung',       FOKUS:'Brennpunkt',
+      GENOM:'Erbgut',        STUHL:'Kotprobe',       STAMM:'Erregerlinie',   BORKE:'Krusten',
+      TOXIN:'Giftstoff',     BISSE:'Bisswunde',      RISSE:'Geweberiss',     LUNGE:'Atemorgan',
+      BRUST:'Thorax',        BAUCH:'Abdomen',        NABEL:'Nabelpunkt',     WATTE:'Tupfer',
+      FADEN:'Nahtmaterial',  LANZE:'Stechinstrument',ENZYM:'Biokatalysator', SINUS:'Nasenhoehle',
+      ILEUS:'Darmverschluss',PARVO:'Hundekrankheit', MAUKE:'Fesselleiden',   BEULE:'Schwellung',
+      ZANGE:'Greifer',       LEINE:'Fuehrleine',     SPALT:'Riss',           LUPUS:'Autoimmun',
+      WOLLE:'Schafhaar',     PELZE:'Tierfell',       RASSE:'Tierart',        SPRAY:'Wundschutz'
+    };
+
+    // ── Zusatztipps (kosten 10 Punkte) ──
+    const EXTRA = {
+      NIERE:'Bohnenfoermiges Organ, das Blut filtert',
+      LEBER:'Groesstes inneres Organ, entgiftet den Koerper',
+      MAGEN:'Hier wird die Nahrung zersetzt',
+      ORGAN:'Funktionelle Einheit im Koerper',
+      BLASE:'Sammelt den Urin vor der Ausscheidung',
+      AORTA:'Die groesste Arterie im Koerper',
+      SEHNE:'Verbindet Muskel mit Knochen',
+      ADERN:'Transportwege fuer das Blut',
+      PFOTE:'Damit laufen Hund und Katze',
+      KLAUE:'Horngebilde am Zeh von Huftieren',
+      HUFEN:'Pferde stehen darauf',
+      ZUNGE:'Damit schmecken und schlecken Tiere',
+      OHREN:'Damit hoeren Tiere ihre Umgebung',
+      LEFZE:'So nennt man die Lippe beim Hund',
+      TATZE:'Die grosse Pfote des Baeren',
+      FEDER:'Voegel sind damit bedeckt',
+      FELLE:'Die Haut mit Haaren beim Tier',
+      SPORN:'Knochiger Fortsatz am Bein',
+      GALLE:'Bittere Fluessigkeit aus der Leber',
+      RIPPE:'Knochen, die den Brustkorb bilden',
+      AFTER:'Ende des Verdauungstraktes',
+      RINDE:'Aeussere Schicht des Gehirns',
+      FLORA:'Gesamtheit der Darmbakterien',
+      PULPA:'Weiches Gewebe im Zahninneren',
+      TUMOR:'Unkontrollierte Zellvermehrung im Koerper',
+      VIRUS:'Kleinster Krankheitserreger',
+      KOLIK:'Starke Bauchschmerzen, haeufig beim Pferd',
+      DRUSE:'Ansteckende Infektionskrankheit beim Pferd',
+      KREBS:'Boesartige Gewebewucherung',
+      WUNDE:'Offene Verletzung der Haut',
+      ZYSTE:'Mit Fluessigkeit gefuellter Hohlraum',
+      NARBE:'Bleibt nach der Wundheilung zurueck',
+      GICHT:'Schmerzhafte Gelenkerkrankung',
+      ABORT:'Vorzeitiger Verlust der Traechtigkeit',
+      EKZEM:'Entzuendliche Hauterkrankung',
+      POLYP:'Wucherung an der Schleimhaut',
+      EITER:'Gelbliche Fluessigkeit bei Infektion',
+      MILBE:'Winziger Parasit auf der Haut',
+      ZECKE:'Saugt Blut und uebertraegt Krankheiten',
+      LARVE:'Jugendstadium eines Parasiten',
+      KEIME:'Mikroorganismen, die krank machen koennen',
+      PILZE:'Koennen Haut und Organe befallen',
+      SPORE:'Ueberdauerungsform von Pilzen',
+      NADEL:'Damit wird das Medikament injiziert',
+      BINDE:'Wird um eine Wunde gewickelt',
+      SONDE:'Instrument zur inneren Untersuchung',
+      PROBE:'Wird im Labor auf Erreger untersucht',
+      LABOR:'Hier werden Proben analysiert',
+      SALBE:'Wird zur Behandlung auf die Haut aufgetragen',
+      PASTE:'Dickfluessige Arzneiform zum Auftragen',
+      SERUM:'Fluessiger Anteil des Blutes ohne Zellen',
+      DOSIS:'Verordnete Menge eines Medikaments',
+      BOLUS:'Einmalige groessere Gabe einer Arznei',
+      PUDER:'Feines Pulver fuer die Wundpflege',
+      TROPF:'Langsame Infusion ueber die Vene',
+      LASER:'Gebuendeltes Licht in der Chirurgie',
+      STICH:'Einstich mit einer Nadel oder Insekt',
+      TITER:'Messwert fuer Antikoerper im Blut',
+      IMPFE:'Schutz vor ansteckenden Krankheiten',
+      CHLOR:'Desinfiziert Oberflaechen und Wasser',
+      ZUCHT:'Gezielte Fortpflanzung von Tieren',
+      STALL:'Hier werden Tiere untergebracht',
+      HERDE:'Gruppe von Nutztieren auf der Weide',
+      WELPE:'So nennt man einen jungen Hund',
+      KATER:'Maennliche Hauskatze',
+      STUTE:'Ein weibliches Pferd',
+      HENNE:'Weibliches Huhn, das Eier legt',
+      BULLE:'Maennliches Rind zur Zucht',
+      MILCH:'Weisse Fluessigkeit vom Nutztier',
+      BRUCH:'Wenn ein Knochen durchbricht',
+      TONUS:'Grundspannung der Muskulatur',
+      FOKUS:'Zentrum oder Ursprung einer Erkrankung',
+      GENOM:'Gesamte Erbinformation eines Lebewesens',
+      STUHL:'Wird bei der Kotuntersuchung analysiert',
+      STAMM:'Bestimmte Linie eines Erregers',
+      BORKE:'Krustenartige Veraenderung auf der Haut',
+      TOXIN:'Von Erregern produziertes Gift',
+      BISSE:'Verletzungen durch Zaehne eines Tieres',
+      RISSE:'Wenn Gewebe oder Haut einreisst',
+      LUNGE:'Hier findet der Gasaustausch statt',
+      BRUST:'Vorderer Teil des Brustkorbs',
+      BAUCH:'Hier liegen die meisten Eingeweide',
+      NABEL:'Verbindungsstelle zwischen Mutter und Kind',
+      WATTE:'Weiches Material zum Abtupfen von Wunden',
+      FADEN:'Damit wird eine Wunde chirurgisch genaeht',
+      LANZE:'Spitzes Instrument zum Eroeffnen von Abszessen',
+      ENZYM:'Beschleunigt chemische Reaktionen im Koerper',
+      SINUS:'Hoehle im Schaedel, oft bei Entzuendung betroffen',
+      ILEUS:'Lebensbedrohlicher Darmverschluss',
+      PARVO:'Gefaehrliche Viruserkrankung bei jungen Hunden',
+      MAUKE:'Hautkrankheit an den Fesseln der Pferde',
+      BEULE:'Schwellung durch Stoss oder Entzuendung',
+      ZANGE:'Chirurgisches Instrument zum Greifen',
+      LEINE:'Damit fuehrt man den Hund spazieren',
+      SPALT:'Enger Riss oder Luecke im Gewebe',
+      LUPUS:'Autoimmunerkrankung, die viele Organe betrifft',
+      WOLLE:'Weiches Haar, das vom Schaf geschoren wird',
+      PELZE:'Tierhaut mitsamt dem Fell',
+      RASSE:'Bestimmte Zuchtlinie einer Tierart',
+      SPRAY:'Wundpflege oder Medikament zum Aufspruehen'
+    };
+
+    // ── State ──
+    let solution, currentRow, currentCol, gameOver, revealing, tipUsed;
+    let fireworksId = null;
+
+    // ── Audio ──
+    let audioCtx = null;
+    function initAudio() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    function playTone(freq, dur, vol) {
+      try {
+        initAudio();
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.connect(g); g.connect(audioCtx.destination);
+        o.frequency.value = freq; o.type = 'sine'; g.gain.value = vol;
+        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        o.start(); o.stop(audioCtx.currentTime + dur);
+      } catch(e){}
+    }
+    function playClick() { playTone(900, 0.06, 0.06); }
+    function playFlip()  { playTone(440, 0.12, 0.04); }
+    function playWin() {
+      [523,659,784,1047].forEach((f,i) => setTimeout(() => playTone(f,0.25,0.07), i*140));
+    }
+
+    // ── Board ──
+    function buildBoard() {
+      const b = document.getElementById('board'); b.innerHTML = '';
+      for (let r = 0; r < 6; r++) {
+        const row = document.createElement('div');
+        row.className = 'row'; row.id = 'row-'+r;
+        for (let c = 0; c < 5; c++) {
+          const t = document.createElement('div');
+          t.className = 'tile'; t.id = 'tile-'+r+'-'+c;
+          row.appendChild(t);
+        }
+        b.appendChild(row);
+      }
+    }
+
+    // ── Keyboard (QWERTZ) ──
+    function buildKeyboard() {
+      const rows = [
+        ['Q','W','E','R','T','Z','U','I','O','P'],
+        ['A','S','D','F','G','H','J','K','L'],
+        ['ENTER','Y','X','C','V','B','N','M','DEL']
+      ];
+      const kb = document.getElementById('keyboard'); kb.innerHTML = '';
+      rows.forEach(keys => {
+        const r = document.createElement('div'); r.className = 'kb-row';
+        keys.forEach(key => {
+          const btn = document.createElement('button');
+          btn.className = 'key'; btn.id = 'key-'+key;
+          btn.textContent = key === 'DEL' ? '\u232B' : key;
+          if (key === 'ENTER' || key === 'DEL') btn.classList.add('wide');
+          btn.addEventListener('click', () => handleKey(key));
+          r.appendChild(btn);
+        });
+        kb.appendChild(r);
+      });
+    }
+
+    // ── Input ──
+    function handleKey(key) {
+      if (gameOver || revealing) return;
+      if (key === 'ENTER') return submitGuess();
+      if (key === 'DEL') return deleteLetter();
+      if (/^[A-Z]$/.test(key) && currentCol < 5) addLetter(key);
+    }
+    function addLetter(l) {
+      playClick();
+      const t = document.getElementById('tile-'+currentRow+'-'+currentCol);
+      t.textContent = l; t.classList.add('filled'); currentCol++;
+    }
+    function deleteLetter() {
+      if (currentCol <= 0) return; currentCol--;
+      const t = document.getElementById('tile-'+currentRow+'-'+currentCol);
+      t.textContent = ''; t.classList.remove('filled');
+    }
+    function submitGuess() {
+      if (currentCol < 5) { shakeRow(currentRow); showToast('Zu wenig Buchstaben!'); return; }
+      let guess = '';
+      for (let c = 0; c < 5; c++) guess += document.getElementById('tile-'+currentRow+'-'+c).textContent;
+      revealRow(currentRow, evaluate(guess, solution), guess);
+    }
+
+    // ── Wordle-Auswertung ──
+    function evaluate(guess, sol) {
+      const res = Array(5).fill('absent'), s = [...sol], g = [...guess];
+      for (let i = 0; i < 5; i++) {
+        if (g[i] === s[i]) { res[i] = 'correct'; s[i] = null; g[i] = null; }
+      }
+      for (let i = 0; i < 5; i++) {
+        if (!g[i]) continue;
+        const idx = s.indexOf(g[i]);
+        if (idx !== -1) { res[i] = 'present'; s[idx] = null; }
+      }
+      return res;
+    }
+
+    // ── Reveal ──
+    function revealRow(row, result, guess) {
+      revealing = true;
+      for (let c = 0; c < 5; c++) {
+        const tile = document.getElementById('tile-'+row+'-'+c);
+        setTimeout(() => {
+          playFlip(); tile.classList.add('flip');
+          setTimeout(() => { tile.classList.remove('filled'); tile.classList.add(result[c]); }, 250);
+        }, c * 300);
+      }
+      setTimeout(() => {
+        updateKeyboard(guess, result);
+        const won = result.every(r => r === 'correct');
+        if (won) {
+          for (let c = 0; c < 5; c++)
+            setTimeout(() => document.getElementById('tile-'+row+'-'+c).classList.add('bounce'), c*100);
+          const basePoints = 60 - currentRow * 10;
+          const tipPenalty = tipUsed ? 10 : 0;
+          const points = Math.max(0, basePoints - tipPenalty);
+          setTimeout(() => { playWin(); showWin(points, currentRow + 1, currentRow === 0); }, 600);
+          gameOver = true;
+        } else if (currentRow >= 5) {
+          setTimeout(() => showLose(), 400);
+          gameOver = true;
+        }
+        currentRow++; currentCol = 0; revealing = false;
+      }, 5 * 300 + 500);
+    }
+
+    // ── Keyboard update ──
+    const PRIO = { correct: 3, present: 2, absent: 1 };
+    function updateKeyboard(guess, result) {
+      for (let i = 0; i < 5; i++) {
+        const key = document.getElementById('key-'+guess[i]);
+        if (!key) continue;
+        const cur = key.dataset.state || '';
+        if ((PRIO[result[i]]||0) > (PRIO[cur]||0)) {
+          key.classList.remove('correct','present','absent');
+          key.classList.add(result[i]); key.dataset.state = result[i];
+        }
+      }
+    }
+
+    // ── UI helpers ──
+    function shakeRow(row) {
+      const el = document.getElementById('row-'+row);
+      el.classList.add('shake'); setTimeout(() => el.classList.remove('shake'), 500);
+    }
+    let toastTimer;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg; t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 1500);
+    }
+
+    // ── Tip flow ──
+    function onTipClick() {
+      if (gameOver || revealing) return;
+      if (tipUsed) {
+        // Already used → just show the hint again
+        showTipDetail();
+        return;
+      }
+      document.getElementById('tip-confirm-overlay').classList.add('show');
+    }
+
+    function cancelTip() {
+      document.getElementById('tip-confirm-overlay').classList.remove('show');
+    }
+
+    function confirmTip() {
+      document.getElementById('tip-confirm-overlay').classList.remove('show');
+      tipUsed = true;
+      document.getElementById('tip-btn').classList.add('used');
+      showTipDetail();
+    }
+
+    function showTipDetail() {
+      document.getElementById('tip-detail-text').textContent = EXTRA[solution];
+      document.getElementById('tip-detail-overlay').classList.add('show');
+    }
+
+    function closeTip() {
+      document.getElementById('tip-detail-overlay').classList.remove('show');
+    }
+
+    function closeFact() {
+      document.getElementById('fact-overlay').classList.remove('show');
+    }
+
+    // ── Win popup ──
+    function showWin(points, attempts, isFirstAttempt) {
+      const geniusEl = document.getElementById('win-genius');
+      if (isFirstAttempt) {
+        geniusEl.textContent = 'Du Genie! Herzlichen Gl\u00FCckwunsch! Dein Erstversuch war korrekt!';
+      } else {
+        geniusEl.textContent = '';
+      }
+      document.getElementById('win-points').textContent = points + ' Punkte';
+      let sub = 'Geschafft in ' + attempts + (attempts === 1 ? ' Versuch' : ' Versuchen');
+      if (tipUsed) sub += ' (Tipp genutzt: -10)';
+      document.getElementById('win-sub').textContent = sub;
+      document.getElementById('win-overlay').classList.add('show');
+      startFireworks();
+      // After fireworks (~6s), show fun fact
+      setTimeout(() => {
+        document.getElementById('win-overlay').classList.remove('show');
+        stopFireworks();
+        document.getElementById('fact-overlay').classList.add('show');
+      }, 6500);
+    }
+
+    // ── Lose popup ──
+    function showLose() {
+      document.getElementById('lose-word').textContent = solution;
+      document.getElementById('lose-hint').textContent = '(' + HINTS[solution] + ')';
+      document.getElementById('lose-overlay').classList.add('show');
+    }
+
+    // ── Fireworks ──
+    function startFireworks() {
+      const canvas = document.getElementById('fireworks');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const particles = [], rockets = [];
+      const start = Date.now();
+      let lastLaunch = 0;
+
+      function burst(x, y) {
+        const hue = Math.random() * 360;
+        const count = 40 + Math.floor(Math.random() * 25);
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.3;
+          const speed = 1.5 + Math.random() * 4;
+          particles.push({
+            x, y, vx: Math.cos(angle)*speed, vy: Math.sin(angle)*speed,
+            life: 1, color: 'hsl('+((hue+Math.random()*40)%360)+',85%,60%)',
+            size: 1.5 + Math.random() * 2.5
+          });
+        }
+      }
+
+      function animate() {
+        const elapsed = Date.now() - start;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        if (elapsed < 4500 && elapsed - lastLaunch > 250 + Math.random() * 350) {
+          rockets.push({
+            x: canvas.width*0.15 + Math.random()*canvas.width*0.7,
+            y: canvas.height,
+            targetY: canvas.height*0.08 + Math.random()*canvas.height*0.35,
+            speed: 5 + Math.random() * 3
+          });
+          lastLaunch = elapsed;
+        }
+        for (let i = rockets.length-1; i >= 0; i--) {
+          const r = rockets[i]; r.y -= r.speed;
+          ctx.fillStyle = '#fff';
+          ctx.beginPath(); ctx.arc(r.x, r.y, 2, 0, Math.PI*2); ctx.fill();
+          if (r.y <= r.targetY) { burst(r.x, r.y); rockets.splice(i, 1); }
+        }
+        for (let i = particles.length-1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx; p.y += p.vy; p.vy += 0.045; p.vx *= 0.985; p.life -= 0.013;
+          if (p.life <= 0) { particles.splice(i, 1); continue; }
+          ctx.globalAlpha = p.life; ctx.fillStyle = p.color;
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.size*p.life, 0, Math.PI*2); ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+        if (elapsed < 6000 || particles.length > 0 || rockets.length > 0)
+          fireworksId = requestAnimationFrame(animate);
+      }
+      animate();
+    }
+
+    function stopFireworks() {
+      if (fireworksId) { cancelAnimationFrame(fireworksId); fireworksId = null; }
+      const c = document.getElementById('fireworks');
+      c.getContext('2d').clearRect(0, 0, c.width, c.height);
+    }
+
+    // ── Restart ──
+    function restartGame() {
+      document.getElementById('win-overlay').classList.remove('show');
+      document.getElementById('lose-overlay').classList.remove('show');
+      document.getElementById('tip-confirm-overlay').classList.remove('show');
+      document.getElementById('tip-detail-overlay').classList.remove('show');
+      document.getElementById('fact-overlay').classList.remove('show');
+      stopFireworks();
+      solution = WORDS[Math.floor(Math.random() * WORDS.length)];
+      document.getElementById('hint-text').textContent = HINTS[solution];
+      document.getElementById('tip-btn').classList.remove('used');
+      currentRow = 0; currentCol = 0;
+      gameOver = false; revealing = false; tipUsed = false;
+      buildBoard(); buildKeyboard();
+    }
+
+    // ── Physical keyboard ──
+    document.addEventListener('keydown', e => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const k = e.key.toUpperCase();
+      if (k === 'ENTER') handleKey('ENTER');
+      else if (k === 'BACKSPACE') handleKey('DEL');
+      else if (/^[A-Z]$/.test(k)) handleKey(k);
+    });
+
+    window.addEventListener('resize', () => {
+      const c = document.getElementById('fireworks');
+      if (c.width) { c.width = window.innerWidth; c.height = window.innerHeight; }
+    });
+
+    // ── Init ──
+    restartGame();
+  </script>
+</body>
+</html>
