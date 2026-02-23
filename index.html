@@ -14,18 +14,45 @@
       justify-content: center;
       min-height: 100vh;
       overflow-x: hidden;
+      position: relative;
+    }
+
+    /* ── Decorations ── */
+    .deco {
+      position: fixed;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.13;
+    }
+    .deco svg { width: 100%; height: 100%; }
+
+    .deco-stethoscope-1 { top: 30px; left: 20px; width: 120px; height: 140px; transform: rotate(-15deg); }
+    .deco-stethoscope-2 { bottom: 40px; right: 15px; width: 100px; height: 120px; transform: rotate(20deg); }
+    .deco-dog-1 { top: 200px; right: 10px; width: 110px; height: 110px; }
+    .deco-dog-2 { bottom: 180px; left: 10px; width: 95px; height: 95px; transform: scaleX(-1); }
+    .deco-cat-1 { top: 380px; left: 15px; width: 100px; height: 100px; }
+    .deco-cat-2 { bottom: 350px; right: 12px; width: 90px; height: 90px; transform: scaleX(-1); }
+    .deco-stethoscope-3 { top: 550px; right: 20px; width: 80px; height: 95px; transform: rotate(-10deg); }
+    .deco-dog-3 { top: 80px; left: 50%; margin-left: 280px; width: 100px; height: 100px; }
+    .deco-cat-3 { top: 80px; right: 50%; margin-right: 280px; width: 90px; height: 90px; }
+
+    @media (max-width: 700px) {
+      .deco-dog-3, .deco-cat-3 { display: none; }
+      .deco { opacity: 0.08; }
     }
 
     .game {
-      max-width: 500px;
+      max-width: 520px;
       width: 100%;
       display: flex;
       flex-direction: column;
       align-items: center;
       padding: 8px 10px;
+      position: relative;
+      z-index: 1;
     }
 
-    /* Header with logo */
+    /* Header */
     header {
       width: 100%;
       text-align: center;
@@ -58,41 +85,17 @@
       border-radius: 6px;
     }
 
-    /* Hint row */
-    .hint-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 12px;
-      flex-wrap: wrap;
-      justify-content: center;
-    }
-
-    .hint {
-      background: rgba(255,255,255,0.3);
-      padding: 7px 18px;
+    /* Letter count badge */
+    .letter-badge {
+      display: inline-block;
+      background: rgba(255,255,255,0.35);
+      padding: 5px 16px;
       border-radius: 20px;
       font-size: 0.9rem;
       color: #1a1a1a;
-      font-weight: 500;
+      font-weight: 600;
+      margin-bottom: 12px;
     }
-
-    .hint strong { font-weight: 800; }
-
-    .tip-btn {
-      padding: 7px 14px;
-      border: 2px solid rgba(255,255,255,0.6);
-      border-radius: 20px;
-      background: rgba(255,255,255,0.15);
-      color: #1a1a1a;
-      font-size: 0.85rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: background 0.2s;
-    }
-
-    .tip-btn:hover { background: rgba(255,255,255,0.4); }
-    .tip-btn.used { opacity: 0.5; border-style: dashed; }
 
     /* Board */
     .board {
@@ -104,18 +107,17 @@
 
     .row {
       display: grid;
-      grid-template-columns: repeat(5, 62px);
       gap: 5px;
     }
 
     .tile {
-      width: 62px;
-      height: 62px;
+      width: var(--tile-size, 62px);
+      height: var(--tile-size, 62px);
       border: 2px solid #c8c8c8;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 2rem;
+      font-size: var(--tile-font, 2rem);
       font-weight: 700;
       color: #1a1a1a;
       background: #fff;
@@ -150,7 +152,7 @@
     .tile.bounce { animation: bounce 0.8s ease; }
 
     /* Keyboard */
-    .keyboard { width: 100%; max-width: 500px; }
+    .keyboard { width: 100%; max-width: 520px; }
     .kb-row { display: flex; justify-content: center; gap: 4px; margin-bottom: 5px; }
 
     .key {
@@ -260,54 +262,6 @@
     }
     .lose-popup .sub { font-size: 0.9rem; color: #666; margin-bottom: 20px; }
 
-    /* Tip confirm popup */
-    .tip-confirm-popup {
-      position: relative; z-index: 2; background: #fff; border-radius: 14px;
-      padding: 28px 24px; text-align: center; max-width: 340px; width: 90%;
-      color: #1a1a1a; box-shadow: 0 8px 30px rgba(0,0,0,0.3);
-      animation: dogPopIn 0.3s ease forwards;
-    }
-    .tip-confirm-popup .warn-icon {
-      font-size: 2.4rem; margin-bottom: 10px;
-    }
-    .tip-confirm-popup p {
-      font-size: 1rem; margin-bottom: 20px; color: #333; line-height: 1.5;
-    }
-    .tip-confirm-popup .penalty {
-      font-weight: 800; color: #c0392b;
-    }
-    .tip-confirm-btns {
-      display: flex; gap: 10px; justify-content: center;
-    }
-    .tip-confirm-btns button {
-      padding: 10px 20px; font-size: 0.95rem; font-weight: 700;
-      border: none; border-radius: 8px; cursor: pointer; transition: background 0.2s;
-    }
-    .btn-confirm { background: #2e7d32; color: #fff; }
-    .btn-confirm:hover { background: #256b29; }
-    .btn-cancel { background: #e2e2e2; color: #333; }
-    .btn-cancel:hover { background: #ccc; }
-
-    /* Tip detail popup */
-    .tip-detail-popup {
-      position: relative; z-index: 2; background: #fff; border-radius: 14px;
-      padding: 32px 28px 28px; text-align: center; max-width: 360px; width: 90%;
-      color: #1a1a1a; box-shadow: 0 8px 30px rgba(0,0,0,0.3);
-      animation: dogPopIn 0.3s ease forwards;
-    }
-    .tip-detail-popup h3 {
-      font-size: 1.2rem; margin-bottom: 14px; color: #2e7d32;
-    }
-    .tip-detail-popup .tip-text {
-      font-size: 1.05rem; color: #333; line-height: 1.6; margin-bottom: 8px;
-    }
-    .tip-close {
-      position: absolute; top: 10px; right: 14px;
-      background: none; border: none; font-size: 1.5rem;
-      color: #999; cursor: pointer; line-height: 1; padding: 4px;
-    }
-    .tip-close:hover { color: #333; }
-
     /* Fun fact popup */
     .fact-popup {
       position: relative; z-index: 2; background: #fff; border-radius: 14px;
@@ -327,8 +281,6 @@
 
     /* Responsive */
     @media (max-width: 400px) {
-      .row { grid-template-columns: repeat(5, 54px); }
-      .tile { width: 54px; height: 54px; font-size: 1.6rem; }
       .key { height: 48px; min-width: 26px; font-size: 0.78rem; }
       .key.wide { min-width: 46px; }
       header h1 { font-size: 1.6rem; }
@@ -338,8 +290,6 @@
     }
 
     @media (max-width: 340px) {
-      .row { grid-template-columns: repeat(5, 48px); gap: 4px; }
-      .tile { width: 48px; height: 48px; font-size: 1.4rem; }
       .key { height: 44px; min-width: 22px; font-size: 0.7rem; padding: 0 4px; }
       .key.wide { min-width: 40px; }
       .dog-popup { width: 220px; }
@@ -348,44 +298,230 @@
   </style>
 </head>
 <body>
+  <!-- ── Decorative SVGs ── -->
+
+  <!-- Stethoscope 1 -->
+  <div class="deco deco-stethoscope-1">
+    <svg viewBox="0 0 100 130" fill="none">
+      <path d="M25 8 L25 45 Q25 70 50 75 Q75 70 75 45 L75 8" stroke="#1a1a1a" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="25" cy="6" r="5" fill="#555"/>
+      <circle cx="75" cy="6" r="5" fill="#555"/>
+      <circle cx="50" cy="82" r="14" fill="#888" stroke="#1a1a1a" stroke-width="3"/>
+      <circle cx="50" cy="82" r="7" fill="#aaa"/>
+      <path d="M50 96 Q50 115 60 120" stroke="#1a1a1a" stroke-width="3" stroke-linecap="round" fill="none"/>
+      <circle cx="63" cy="122" r="5" fill="#c0392b"/>
+    </svg>
+  </div>
+
+  <!-- Stethoscope 2 -->
+  <div class="deco deco-stethoscope-2">
+    <svg viewBox="0 0 100 130" fill="none">
+      <path d="M25 8 L25 45 Q25 70 50 75 Q75 70 75 45 L75 8" stroke="#1a1a1a" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="25" cy="6" r="5" fill="#555"/>
+      <circle cx="75" cy="6" r="5" fill="#555"/>
+      <circle cx="50" cy="82" r="14" fill="#888" stroke="#1a1a1a" stroke-width="3"/>
+      <circle cx="50" cy="82" r="7" fill="#aaa"/>
+      <path d="M50 96 Q50 115 60 120" stroke="#1a1a1a" stroke-width="3" stroke-linecap="round" fill="none"/>
+      <circle cx="63" cy="122" r="5" fill="#c0392b"/>
+    </svg>
+  </div>
+
+  <!-- Stethoscope 3 -->
+  <div class="deco deco-stethoscope-3">
+    <svg viewBox="0 0 100 130" fill="none">
+      <path d="M25 8 L25 45 Q25 70 50 75 Q75 70 75 45 L75 8" stroke="#1a1a1a" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="25" cy="6" r="5" fill="#555"/>
+      <circle cx="75" cy="6" r="5" fill="#555"/>
+      <circle cx="50" cy="82" r="14" fill="#888" stroke="#1a1a1a" stroke-width="3"/>
+      <circle cx="50" cy="82" r="7" fill="#aaa"/>
+      <path d="M50 96 Q50 115 60 120" stroke="#1a1a1a" stroke-width="3" stroke-linecap="round" fill="none"/>
+      <circle cx="63" cy="122" r="5" fill="#c0392b"/>
+    </svg>
+  </div>
+
+  <!-- Dog 1 -->
+  <div class="deco deco-dog-1">
+    <svg viewBox="0 0 110 120">
+      <!-- Body -->
+      <ellipse cx="55" cy="95" rx="30" ry="20" fill="#d4a574"/>
+      <!-- Head -->
+      <circle cx="55" cy="50" r="28" fill="#d4a574"/>
+      <!-- Ears (floppy) -->
+      <ellipse cx="28" cy="38" rx="12" ry="20" fill="#c49464" transform="rotate(-15 28 38)"/>
+      <ellipse cx="82" cy="38" rx="12" ry="20" fill="#c49464" transform="rotate(15 82 38)"/>
+      <!-- Inner ear -->
+      <ellipse cx="28" cy="40" rx="7" ry="12" fill="#e8c9a8" transform="rotate(-15 28 40)"/>
+      <ellipse cx="82" cy="40" rx="7" ry="12" fill="#e8c9a8" transform="rotate(15 82 40)"/>
+      <!-- Eyes -->
+      <circle cx="43" cy="45" r="5" fill="#333"/>
+      <circle cx="67" cy="45" r="5" fill="#333"/>
+      <circle cx="45" cy="43" r="2" fill="#fff"/>
+      <circle cx="69" cy="43" r="2" fill="#fff"/>
+      <!-- Nose -->
+      <ellipse cx="55" cy="58" rx="6" ry="4.5" fill="#333"/>
+      <!-- Mouth -->
+      <path d="M48 63 Q55 70 62 63" stroke="#8b6f47" fill="none" stroke-width="2" stroke-linecap="round"/>
+      <!-- Tongue -->
+      <ellipse cx="55" cy="71" rx="4" ry="6" fill="#ff9999"/>
+      <!-- Tail -->
+      <path d="M82 90 Q100 75 95 60" stroke="#d4a574" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <!-- Legs -->
+      <rect x="38" y="108" width="8" height="12" rx="4" fill="#d4a574"/>
+      <rect x="62" y="108" width="8" height="12" rx="4" fill="#d4a574"/>
+    </svg>
+  </div>
+
+  <!-- Dog 2 -->
+  <div class="deco deco-dog-2">
+    <svg viewBox="0 0 110 120">
+      <ellipse cx="55" cy="95" rx="30" ry="20" fill="#b8956a"/>
+      <circle cx="55" cy="50" r="28" fill="#b8956a"/>
+      <ellipse cx="28" cy="38" rx="12" ry="20" fill="#a07850" transform="rotate(-15 28 38)"/>
+      <ellipse cx="82" cy="38" rx="12" ry="20" fill="#a07850" transform="rotate(15 82 38)"/>
+      <ellipse cx="28" cy="40" rx="7" ry="12" fill="#d4b896" transform="rotate(-15 28 40)"/>
+      <ellipse cx="82" cy="40" rx="7" ry="12" fill="#d4b896" transform="rotate(15 82 40)"/>
+      <circle cx="43" cy="45" r="5" fill="#333"/>
+      <circle cx="67" cy="45" r="5" fill="#333"/>
+      <circle cx="45" cy="43" r="2" fill="#fff"/>
+      <circle cx="69" cy="43" r="2" fill="#fff"/>
+      <ellipse cx="55" cy="58" rx="6" ry="4.5" fill="#333"/>
+      <path d="M48 63 Q55 70 62 63" stroke="#7a5c3a" fill="none" stroke-width="2" stroke-linecap="round"/>
+      <ellipse cx="55" cy="71" rx="4" ry="6" fill="#ff9999"/>
+      <path d="M82 90 Q100 75 95 60" stroke="#b8956a" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <rect x="38" y="108" width="8" height="12" rx="4" fill="#b8956a"/>
+      <rect x="62" y="108" width="8" height="12" rx="4" fill="#b8956a"/>
+    </svg>
+  </div>
+
+  <!-- Dog 3 -->
+  <div class="deco deco-dog-3">
+    <svg viewBox="0 0 110 120">
+      <ellipse cx="55" cy="95" rx="30" ry="20" fill="#e0c9a6"/>
+      <circle cx="55" cy="50" r="28" fill="#e0c9a6"/>
+      <!-- Pointy ears (different breed) -->
+      <polygon points="32,32 20,5 42,28" fill="#e0c9a6"/>
+      <polygon points="78,32 90,5 68,28" fill="#e0c9a6"/>
+      <polygon points="34,30 25,12 42,28" fill="#f0ddc0"/>
+      <polygon points="76,30 85,12 68,28" fill="#f0ddc0"/>
+      <circle cx="43" cy="45" r="5" fill="#333"/>
+      <circle cx="67" cy="45" r="5" fill="#333"/>
+      <circle cx="45" cy="43" r="2" fill="#fff"/>
+      <circle cx="69" cy="43" r="2" fill="#fff"/>
+      <ellipse cx="55" cy="58" rx="6" ry="4.5" fill="#333"/>
+      <path d="M48 63 Q55 68 62 63" stroke="#b8956a" fill="none" stroke-width="2" stroke-linecap="round"/>
+      <path d="M82 90 Q98 80 100 65" stroke="#e0c9a6" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <rect x="38" y="108" width="8" height="12" rx="4" fill="#e0c9a6"/>
+      <rect x="62" y="108" width="8" height="12" rx="4" fill="#e0c9a6"/>
+    </svg>
+  </div>
+
+  <!-- Cat 1 -->
+  <div class="deco deco-cat-1">
+    <svg viewBox="0 0 110 120">
+      <!-- Body -->
+      <ellipse cx="55" cy="95" rx="28" ry="18" fill="#888"/>
+      <!-- Head -->
+      <circle cx="55" cy="52" r="25" fill="#888"/>
+      <!-- Ears (triangular) -->
+      <polygon points="33,35 18,8 45,28" fill="#888"/>
+      <polygon points="77,35 92,8 65,28" fill="#888"/>
+      <polygon points="35,33 24,15 43,28" fill="#ffb6c1"/>
+      <polygon points="75,33 86,15 67,28" fill="#ffb6c1"/>
+      <!-- Eyes -->
+      <ellipse cx="43" cy="48" rx="5" ry="6" fill="#6cba6c"/>
+      <ellipse cx="67" cy="48" rx="5" ry="6" fill="#6cba6c"/>
+      <ellipse cx="43" cy="48" rx="2" ry="6" fill="#111"/>
+      <ellipse cx="67" cy="48" rx="2" ry="6" fill="#111"/>
+      <!-- Nose -->
+      <polygon points="55,57 52,61 58,61" fill="#ffaaaa"/>
+      <!-- Whiskers -->
+      <line x1="18" y1="56" x2="44" y2="59" stroke="#666" stroke-width="1"/>
+      <line x1="18" y1="62" x2="44" y2="62" stroke="#666" stroke-width="1"/>
+      <line x1="18" y1="68" x2="44" y2="65" stroke="#666" stroke-width="1"/>
+      <line x1="66" y1="59" x2="92" y2="56" stroke="#666" stroke-width="1"/>
+      <line x1="66" y1="62" x2="92" y2="62" stroke="#666" stroke-width="1"/>
+      <line x1="66" y1="65" x2="92" y2="68" stroke="#666" stroke-width="1"/>
+      <!-- Mouth -->
+      <path d="M52 63 Q55 67 58 63" stroke="#666" fill="none" stroke-width="1.2"/>
+      <!-- Tail -->
+      <path d="M28 90 Q5 70 15 50" stroke="#888" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <!-- Legs -->
+      <rect x="40" y="106" width="7" height="12" rx="3.5" fill="#888"/>
+      <rect x="62" y="106" width="7" height="12" rx="3.5" fill="#888"/>
+    </svg>
+  </div>
+
+  <!-- Cat 2 (orange tabby) -->
+  <div class="deco deco-cat-2">
+    <svg viewBox="0 0 110 120">
+      <ellipse cx="55" cy="95" rx="28" ry="18" fill="#e8a050"/>
+      <circle cx="55" cy="52" r="25" fill="#e8a050"/>
+      <polygon points="33,35 18,8 45,28" fill="#e8a050"/>
+      <polygon points="77,35 92,8 65,28" fill="#e8a050"/>
+      <polygon points="35,33 24,15 43,28" fill="#ffcba4"/>
+      <polygon points="75,33 86,15 67,28" fill="#ffcba4"/>
+      <!-- Tabby stripes -->
+      <path d="M40 35 L48 30" stroke="#c07830" stroke-width="2" stroke-linecap="round"/>
+      <path d="M62 30 L70 35" stroke="#c07830" stroke-width="2" stroke-linecap="round"/>
+      <path d="M50 28 L55 24 L60 28" stroke="#c07830" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <ellipse cx="43" cy="48" rx="5" ry="6" fill="#7ab648"/>
+      <ellipse cx="67" cy="48" rx="5" ry="6" fill="#7ab648"/>
+      <ellipse cx="43" cy="48" rx="2" ry="6" fill="#111"/>
+      <ellipse cx="67" cy="48" rx="2" ry="6" fill="#111"/>
+      <polygon points="55,57 52,61 58,61" fill="#ffaaaa"/>
+      <line x1="18" y1="56" x2="44" y2="59" stroke="#c07830" stroke-width="1"/>
+      <line x1="18" y1="62" x2="44" y2="62" stroke="#c07830" stroke-width="1"/>
+      <line x1="18" y1="68" x2="44" y2="65" stroke="#c07830" stroke-width="1"/>
+      <line x1="66" y1="59" x2="92" y2="56" stroke="#c07830" stroke-width="1"/>
+      <line x1="66" y1="62" x2="92" y2="62" stroke="#c07830" stroke-width="1"/>
+      <line x1="66" y1="65" x2="92" y2="68" stroke="#c07830" stroke-width="1"/>
+      <path d="M52 63 Q55 67 58 63" stroke="#c07830" fill="none" stroke-width="1.2"/>
+      <path d="M28 90 Q5 70 15 50" stroke="#e8a050" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <rect x="40" y="106" width="7" height="12" rx="3.5" fill="#e8a050"/>
+      <rect x="62" y="106" width="7" height="12" rx="3.5" fill="#e8a050"/>
+    </svg>
+  </div>
+
+  <!-- Cat 3 (black) -->
+  <div class="deco deco-cat-3">
+    <svg viewBox="0 0 110 120">
+      <ellipse cx="55" cy="95" rx="28" ry="18" fill="#444"/>
+      <circle cx="55" cy="52" r="25" fill="#444"/>
+      <polygon points="33,35 18,8 45,28" fill="#444"/>
+      <polygon points="77,35 92,8 65,28" fill="#444"/>
+      <polygon points="35,33 24,15 43,28" fill="#666"/>
+      <polygon points="75,33 86,15 67,28" fill="#666"/>
+      <ellipse cx="43" cy="48" rx="5" ry="6" fill="#f0c040"/>
+      <ellipse cx="67" cy="48" rx="5" ry="6" fill="#f0c040"/>
+      <ellipse cx="43" cy="48" rx="2" ry="6" fill="#111"/>
+      <ellipse cx="67" cy="48" rx="2" ry="6" fill="#111"/>
+      <polygon points="55,57 52,61 58,61" fill="#888"/>
+      <line x1="18" y1="56" x2="44" y2="59" stroke="#666" stroke-width="1"/>
+      <line x1="18" y1="62" x2="44" y2="62" stroke="#666" stroke-width="1"/>
+      <line x1="18" y1="68" x2="44" y2="65" stroke="#666" stroke-width="1"/>
+      <line x1="66" y1="59" x2="92" y2="56" stroke="#666" stroke-width="1"/>
+      <line x1="66" y1="62" x2="92" y2="62" stroke="#666" stroke-width="1"/>
+      <line x1="66" y1="65" x2="92" y2="68" stroke="#666" stroke-width="1"/>
+      <path d="M52 63 Q55 67 58 63" stroke="#888" fill="none" stroke-width="1.2"/>
+      <path d="M28 90 Q5 70 15 50" stroke="#444" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <rect x="40" y="106" width="7" height="12" rx="3.5" fill="#444"/>
+      <rect x="62" y="106" width="7" height="12" rx="3.5" fill="#444"/>
+    </svg>
+  </div>
+
+  <!-- ── Game ── -->
   <div class="game">
     <header>
       <h1>VETVORDLE</h1>
-      <p>Errate das Tierarzt-Wort in 6 Versuchen</p>
+      <p id="subtitle">Errate das Wort in 6 Versuchen</p>
       <img class="logo" src="https://inuvet.com/cdn/shop/files/Inuvet_Logo_20x20mm_RGB_180x.png?v=1721907935" alt="Inuvet">
     </header>
-    <div class="hint-row">
-      <div class="hint"><strong>Tipp:</strong> <span id="hint-text"></span></div>
-      <button class="tip-btn" id="tip-btn" onclick="onTipClick()">Zusatztipp</button>
-    </div>
+    <div class="letter-badge" id="letter-badge">5 Buchstaben</div>
     <div class="board" id="board"></div>
     <div class="keyboard" id="keyboard"></div>
   </div>
 
   <div class="toast" id="toast"></div>
-
-  <!-- Tip confirm overlay -->
-  <div class="overlay" id="tip-confirm-overlay">
-    <div class="overlay-bg" onclick="cancelTip()"></div>
-    <div class="tip-confirm-popup">
-      <div class="warn-icon">&#9888;</div>
-      <p>Fuer diesen Zusatztipp werden dir <span class="penalty">10 Punkte</span> abgezogen!</p>
-      <div class="tip-confirm-btns">
-        <button class="btn-confirm" onclick="confirmTip()">Tipp anzeigen</button>
-        <button class="btn-cancel" onclick="cancelTip()">Abbrechen</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Tip detail overlay -->
-  <div class="overlay" id="tip-detail-overlay">
-    <div class="overlay-bg" onclick="closeTip()"></div>
-    <div class="tip-detail-popup">
-      <button class="tip-close" onclick="closeTip()">&#10005;</button>
-      <h3>Zusatztipp (-10 Punkte)</h3>
-      <div class="tip-text" id="tip-detail-text"></div>
-    </div>
-  </div>
 
   <!-- Win overlay -->
   <div class="overlay" id="win-overlay">
@@ -407,7 +543,7 @@
     </div>
   </div>
 
-  <!-- Fun fact overlay (after fireworks) -->
+  <!-- Fun fact overlay -->
   <div class="overlay" id="fact-overlay">
     <div class="overlay-bg"></div>
     <div class="fact-popup">
@@ -425,161 +561,224 @@
       <h2>Verloren!</h2>
       <div class="sub">Das gesuchte Wort war:</div>
       <div class="word" id="lose-word"></div>
-      <div class="sub" id="lose-hint"></div>
       <button onclick="restartGame()">Nochmal spielen</button>
     </div>
   </div>
 
   <script>
-    // ── Wortliste: 100 tiermedizinische 5-Buchstaben-Begriffe ──
-    const WORDS = [
-      'NIERE','LEBER','MAGEN','ORGAN','BLASE','AORTA','SEHNE','ADERN','PFOTE','KLAUE',
-      'HUFEN','ZUNGE','OHREN','LEFZE','TATZE','FEDER','FELLE','SPORN','GALLE','RIPPE',
-      'AFTER','RINDE','FLORA','PULPA','TUMOR','VIRUS','KOLIK','DRUSE','KREBS','WUNDE',
-      'ZYSTE','NARBE','GICHT','ABORT','EKZEM','POLYP','EITER','MILBE','ZECKE','LARVE',
-      'KEIME','PILZE','SPORE','NADEL','BINDE','SONDE','PROBE','LABOR','SALBE','PASTE',
-      'SERUM','DOSIS','BOLUS','PUDER','TROPF','LASER','STICH','TITER','IMPFE','CHLOR',
-      'ZUCHT','STALL','HERDE','WELPE','KATER','STUTE','HENNE','BULLE','MILCH','BRUCH',
-      'TONUS','FOKUS','GENOM','STUHL','STAMM','BORKE','TOXIN','BISSE','RISSE','LUNGE',
-      'BRUST','BAUCH','NABEL','WATTE','FADEN','LANZE','ENZYM','SINUS','ILEUS','PARVO',
-      'MAUKE','BEULE','ZANGE','LEINE','SPALT','LUPUS','WOLLE','PELZE','RASSE','SPRAY'
-    ];
-
-    // ── Kurz-Tipps (immer sichtbar) ──
-    const HINTS = {
-      NIERE:'Filterorgan',   LEBER:'Entgifter',      MAGEN:'Verdauung',      ORGAN:'Koerperteil',
-      BLASE:'Harnspeicher',  AORTA:'Hauptader',      SEHNE:'Muskelband',     ADERN:'Blutbahnen',
-      PFOTE:'Tierfuss',      KLAUE:'Kralle',         HUFEN:'Hornschuh',      ZUNGE:'Schleckorgan',
-      OHREN:'Lauscher',      LEFZE:'Tierlippe',      TATZE:'Pranke',         FEDER:'Vogelkleid',
-      FELLE:'Tierhaut',      SPORN:'Hornfortsatz',   GALLE:'Bitterstoff',    RIPPE:'Brustkorb',
-      AFTER:'Koerperende',   RINDE:'Hirnschicht',    FLORA:'Darmwelt',       PULPA:'Zahnmark',
-      TUMOR:'Geschwulst',    VIRUS:'Erreger',        KOLIK:'Bauchkrampf',    DRUSE:'Pferdeleiden',
-      KREBS:'Zellwucherung', WUNDE:'Verletzung',     ZYSTE:'Hohlraum',       NARBE:'Heilungsmal',
-      GICHT:'Gelenkschmerz', ABORT:'Fehlgeburt',     EKZEM:'Hautleiden',     POLYP:'Schleimhaut',
-      EITER:'Wundsekret',    MILBE:'Spinnentier',    ZECKE:'Blutsauger',     LARVE:'Vorstufe',
-      KEIME:'Bakterien',     PILZE:'Sporentraeger',  SPORE:'Pilzkeim',       NADEL:'Spritze',
-      BINDE:'Verband',       SONDE:'Messfuehler',    PROBE:'Bluttest',       LABOR:'Praxisraum',
-      SALBE:'Heilcreme',     PASTE:'Zahnpflege',     SERUM:'Blutplasma',     DOSIS:'Arzneimenge',
-      BOLUS:'Futterball',    PUDER:'Streumittel',    TROPF:'Infusion',       LASER:'Lichtstrahl',
-      STICH:'Einstich',      TITER:'Antikoerper',    IMPFE:'Schutzspritze',  CHLOR:'Halogen',
-      ZUCHT:'Aufzucht',      STALL:'Unterkunft',     HERDE:'Tiergruppe',     WELPE:'Hundebaby',
-      KATER:'Stubentiger',   STUTE:'Pferdemutter',   HENNE:'Glucke',         BULLE:'Zuchtrind',
-      MILCH:'Kuhtrank',      BRUCH:'Fraktur',        TONUS:'Spannung',       FOKUS:'Brennpunkt',
-      GENOM:'Erbgut',        STUHL:'Kotprobe',       STAMM:'Erregerlinie',   BORKE:'Krusten',
-      TOXIN:'Giftstoff',     BISSE:'Bisswunde',      RISSE:'Geweberiss',     LUNGE:'Atemorgan',
-      BRUST:'Thorax',        BAUCH:'Abdomen',        NABEL:'Nabelpunkt',     WATTE:'Tupfer',
-      FADEN:'Nahtmaterial',  LANZE:'Stechinstrument',ENZYM:'Biokatalysator', SINUS:'Nasenhoehle',
-      ILEUS:'Darmverschluss',PARVO:'Hundekrankheit', MAUKE:'Fesselleiden',   BEULE:'Schwellung',
-      ZANGE:'Greifer',       LEINE:'Fuehrleine',     SPALT:'Riss',           LUPUS:'Autoimmun',
-      WOLLE:'Schafhaar',     PELZE:'Tierfell',       RASSE:'Tierart',        SPRAY:'Wundschutz'
+    // ══════════════════════════════════════════════════════════════
+    // ── 200 Loesungswoerter (50 pro Wortlaenge 4-7) ──
+    // ══════════════════════════════════════════════════════════════
+    // ── 200 Loesungswoerter mit Bezug zur Veterinaermedizin ──
+    const SOLUTIONS = {
+      4: [
+        'HUND','TIER','HAUT','ARZT','MAUL','FELL','KALB','HUHN','WURM','ESEL',
+        'HORN','IGEL','WOLF','HASE','LAMM','BEIN','HIRN','PELZ','NERV','BLUT',
+        'DARM','ZAHN','GIFT','EIER','MILZ','PULS','GIPS','BISS','MAUS','HALS',
+        'PEST','PILZ','KEIM','MADE','VENE','ADER','HUFE','DOSE','BALG','RIND',
+        'KITZ','BOCK','EBER','ELCH','MARK','FARM','HIRT','SPAT','REHE','HAHN'
+      ],
+      5: [
+        'NIERE','LEBER','MAGEN','LUNGE','PFOTE','STUTE','SEHNE','AORTA','PFERD','KLAUE',
+        'ZUNGE','TATZE','FEDER','GALLE','RIPPE','TUMOR','VIRUS','KOLIK','DRUSE','KREBS',
+        'WUNDE','ZYSTE','NARBE','ABORT','EKZEM','POLYP','MILBE','ZECKE','LARVE','SPORE',
+        'NADEL','SONDE','PROBE','LABOR','SALBE','SERUM','DOSIS','BOLUS','LASER','IMPFE',
+        'ZUCHT','STALL','HERDE','WELPE','KATER','BRUCH','ENZYM','ILEUS','PARVO','MAUKE'
+      ],
+      6: [
+        'MUSKEL','KIEFER','BECKEN','GELENK','FUTTER','DACKEL','FERKEL','WELPEN','PFLEGE','HIRSCH',
+        'BREMSE','INSEKT','KAMMER','IMPFEN','TUPFER','FLIEGE','HENGST','OCHSEN','ORGANE','SEUCHE',
+        'HUSTEN','GRIPPE','SALBEN','BINDEN','PULVER','KRALLE','TRENSE','LEFZEN','FLANKE','NATTER',
+        'RHEUMA','FIBROM','FISTEL','ANFALL','BIOTIN','KUPFER','KOBALT','ZITZEN','SCHALE','STRAHL',
+        'PANSEN','SCHERE','MILBEN','ZECKEN','KRIPPE','GEHEGE','KOPPEN','GITTER','PINSEL','KLINGE'
+      ],
+      7: [
+        'KNOCHEN','SKELETT','TRACHEA','PROTEIN','VITAMIN','MINERAL','PARASIT','SCHLEIM','SCHWEIN','HAMSTER',
+        'PAPAGEI','PANTHER','GIRAFFE','ELEFANT','CHIRURG','SYMPTOM','NARKOSE','VERBAND','SPRITZE','PIPETTE',
+        'KNORPEL','SCHLUND','ABSZESS','TETANUS','TOLLWUT','LEUKOSE','VOLIERE','AUSLAUF','KOLITIS','FRAKTUR',
+        'ERREGER','ANTIGEN','HORMONE','INSULIN','GLUKOSE','KLAMMER','TROPFEN','TINKTUR','WACHTEL','GERIPPE',
+        'IMPFUNG','HEILUNG','BLUTUNG','HALTUNG','GENETIK','SPEZIES','HUFHORN','PSALTER','FRESSER','PINGUIN'
+      ]
     };
 
-    // ── Zusatztipps (kosten 10 Punkte) ──
-    const EXTRA = {
-      NIERE:'Bohnenfoermiges Organ, das Blut filtert',
-      LEBER:'Groesstes inneres Organ, entgiftet den Koerper',
-      MAGEN:'Hier wird die Nahrung zersetzt',
-      ORGAN:'Funktionelle Einheit im Koerper',
-      BLASE:'Sammelt den Urin vor der Ausscheidung',
-      AORTA:'Die groesste Arterie im Koerper',
-      SEHNE:'Verbindet Muskel mit Knochen',
-      ADERN:'Transportwege fuer das Blut',
-      PFOTE:'Damit laufen Hund und Katze',
-      KLAUE:'Horngebilde am Zeh von Huftieren',
-      HUFEN:'Pferde stehen darauf',
-      ZUNGE:'Damit schmecken und schlecken Tiere',
-      OHREN:'Damit hoeren Tiere ihre Umgebung',
-      LEFZE:'So nennt man die Lippe beim Hund',
-      TATZE:'Die grosse Pfote des Baeren',
-      FEDER:'Voegel sind damit bedeckt',
-      FELLE:'Die Haut mit Haaren beim Tier',
-      SPORN:'Knochiger Fortsatz am Bein',
-      GALLE:'Bittere Fluessigkeit aus der Leber',
-      RIPPE:'Knochen, die den Brustkorb bilden',
-      AFTER:'Ende des Verdauungstraktes',
-      RINDE:'Aeussere Schicht des Gehirns',
-      FLORA:'Gesamtheit der Darmbakterien',
-      PULPA:'Weiches Gewebe im Zahninneren',
-      TUMOR:'Unkontrollierte Zellvermehrung im Koerper',
-      VIRUS:'Kleinster Krankheitserreger',
-      KOLIK:'Starke Bauchschmerzen, haeufig beim Pferd',
-      DRUSE:'Ansteckende Infektionskrankheit beim Pferd',
-      KREBS:'Boesartige Gewebewucherung',
-      WUNDE:'Offene Verletzung der Haut',
-      ZYSTE:'Mit Fluessigkeit gefuellter Hohlraum',
-      NARBE:'Bleibt nach der Wundheilung zurueck',
-      GICHT:'Schmerzhafte Gelenkerkrankung',
-      ABORT:'Vorzeitiger Verlust der Traechtigkeit',
-      EKZEM:'Entzuendliche Hauterkrankung',
-      POLYP:'Wucherung an der Schleimhaut',
-      EITER:'Gelbliche Fluessigkeit bei Infektion',
-      MILBE:'Winziger Parasit auf der Haut',
-      ZECKE:'Saugt Blut und uebertraegt Krankheiten',
-      LARVE:'Jugendstadium eines Parasiten',
-      KEIME:'Mikroorganismen, die krank machen koennen',
-      PILZE:'Koennen Haut und Organe befallen',
-      SPORE:'Ueberdauerungsform von Pilzen',
-      NADEL:'Damit wird das Medikament injiziert',
-      BINDE:'Wird um eine Wunde gewickelt',
-      SONDE:'Instrument zur inneren Untersuchung',
-      PROBE:'Wird im Labor auf Erreger untersucht',
-      LABOR:'Hier werden Proben analysiert',
-      SALBE:'Wird zur Behandlung auf die Haut aufgetragen',
-      PASTE:'Dickfluessige Arzneiform zum Auftragen',
-      SERUM:'Fluessiger Anteil des Blutes ohne Zellen',
-      DOSIS:'Verordnete Menge eines Medikaments',
-      BOLUS:'Einmalige groessere Gabe einer Arznei',
-      PUDER:'Feines Pulver fuer die Wundpflege',
-      TROPF:'Langsame Infusion ueber die Vene',
-      LASER:'Gebuendeltes Licht in der Chirurgie',
-      STICH:'Einstich mit einer Nadel oder Insekt',
-      TITER:'Messwert fuer Antikoerper im Blut',
-      IMPFE:'Schutz vor ansteckenden Krankheiten',
-      CHLOR:'Desinfiziert Oberflaechen und Wasser',
-      ZUCHT:'Gezielte Fortpflanzung von Tieren',
-      STALL:'Hier werden Tiere untergebracht',
-      HERDE:'Gruppe von Nutztieren auf der Weide',
-      WELPE:'So nennt man einen jungen Hund',
-      KATER:'Maennliche Hauskatze',
-      STUTE:'Ein weibliches Pferd',
-      HENNE:'Weibliches Huhn, das Eier legt',
-      BULLE:'Maennliches Rind zur Zucht',
-      MILCH:'Weisse Fluessigkeit vom Nutztier',
-      BRUCH:'Wenn ein Knochen durchbricht',
-      TONUS:'Grundspannung der Muskulatur',
-      FOKUS:'Zentrum oder Ursprung einer Erkrankung',
-      GENOM:'Gesamte Erbinformation eines Lebewesens',
-      STUHL:'Wird bei der Kotuntersuchung analysiert',
-      STAMM:'Bestimmte Linie eines Erregers',
-      BORKE:'Krustenartige Veraenderung auf der Haut',
-      TOXIN:'Von Erregern produziertes Gift',
-      BISSE:'Verletzungen durch Zaehne eines Tieres',
-      RISSE:'Wenn Gewebe oder Haut einreisst',
-      LUNGE:'Hier findet der Gasaustausch statt',
-      BRUST:'Vorderer Teil des Brustkorbs',
-      BAUCH:'Hier liegen die meisten Eingeweide',
-      NABEL:'Verbindungsstelle zwischen Mutter und Kind',
-      WATTE:'Weiches Material zum Abtupfen von Wunden',
-      FADEN:'Damit wird eine Wunde chirurgisch genaeht',
-      LANZE:'Spitzes Instrument zum Eroeffnen von Abszessen',
-      ENZYM:'Beschleunigt chemische Reaktionen im Koerper',
-      SINUS:'Hoehle im Schaedel, oft bei Entzuendung betroffen',
-      ILEUS:'Lebensbedrohlicher Darmverschluss',
-      PARVO:'Gefaehrliche Viruserkrankung bei jungen Hunden',
-      MAUKE:'Hautkrankheit an den Fesseln der Pferde',
-      BEULE:'Schwellung durch Stoss oder Entzuendung',
-      ZANGE:'Chirurgisches Instrument zum Greifen',
-      LEINE:'Damit fuehrt man den Hund spazieren',
-      SPALT:'Enger Riss oder Luecke im Gewebe',
-      LUPUS:'Autoimmunerkrankung, die viele Organe betrifft',
-      WOLLE:'Weiches Haar, das vom Schaf geschoren wird',
-      PELZE:'Tierhaut mitsamt dem Fell',
-      RASSE:'Bestimmte Zuchtlinie einer Tierart',
-      SPRAY:'Wundpflege oder Medikament zum Aufspruehen'
+    // ══════════════════════════════════════════════════════════════
+    // ── Deutsches Woerterbuch (gueltige Ratewoerter) ──
+    // ══════════════════════════════════════════════════════════════
+    const DICT_RAW = {
+      4: [
+        'ACHT','ADEL','AFFE','AKTE','ALGE','AMME','AMOK','ANIS','ARME','ATEM',
+        'ATOM','AUGE','AUTO','BACH','BADE','BAHN','BALL','BAND','BART','BASE',
+        'BASS','BAST','BEET','BEIL','BEIN','BETT','BIER','BLAU','BLEI','BLUT',
+        'BOCK','BOOT','BORD','BOSS','BOTE','BREI','BROT','BRUT','BUND','BUNT',
+        'BURG','CHEF','CHIP','CLAN','CODE','COLA','DACH','DAME','DAMM','DANK',
+        'DARM','DEAL','DIEB','DING','DOCK','DORN','DOSE','DREI','DUFT','DUNG',
+        'EBBE','ECHT','ECKE','EDEL','EGAL','EIER','EILE','EINS','EKEL','ELAN',
+        'ELCH','ENTE','ERBE','ERDE','ESEL','EWIG','FACH','FADE','FAKT','FALL',
+        'FALZ','FANG','FARM','FARN','FAUL','FEIN','FELL','FERN','FETT','FILM',
+        'FINK','FLOH','FLOP','FLUG','FLUR','FORM','FORT','FOTO','FOUL','FREI',
+        'FUND','FUNK','GABE','GANG','GARN','GAST','GAZE','GEIZ','GELB','GENE',
+        'GIFT','GIPS','GLUT','GOLD','GOLF','GONG','GOTT','GRAB','GRAD','GRAF',
+        'GRAM','GRAU','GURT','HACK','HAFT','HAIN','HALB','HALL','HALT','HALS',
+        'HANG','HARM','HART','HASE','HASS','HECK','HEFT','HEIL','HEIM','HELD',
+        'HELM','HEMD','HERD','HERR','HIEB','HIRN','HIRT','HOLZ','HORN','HORT',
+        'HOSE','HUHN','IGEL','JAGD','JAHR','JAZZ','JOCH','JUNG','JUST','JUTE',
+        'KAHN','KALB','KALK','KALT','KAMM','KAUF','KAUM','KEIL','KEIM','KEKS',
+        'KERL','KERN','KIEL','KINN','KITT','KLAR','KLEE','KLON','KLUB','KLUG',
+        'KNIE','KOCH','KOHL','KOKS','KORK','KORN','KOST','KRAN','KRUG','KULT',
+        'KURS','LACK','LAGE','LAIB','LAIE','LANG','LAST','LAUB','LAUF','LAUS',
+        'LAUT','LAVA','LEER','LEIB','LEID','LEIM','LENZ','LILA','LINK','LIST',
+        'LOCH','LOGE','LOGO','LOHN','LORD','LORE','LOSE','LUFT','LUPE','LUST',
+        'MADE','MAHL','MAID','MAIS','MALZ','MANN','MARK','MARS','MASS','MAST',
+        'MATT','MAUS','MEER','MEHL','MIME','MINE','MISS','MIST','MODE','MOHN',
+        'MOLE','MOOR','MOOS','MOPS','MORD','MOST','MULL','MUND','MUSE','MUSS',
+        'NACH','NAME','NARR','NASE','NEID','NEON','NERV','NIXE','NORM','NOTE',
+        'NULL','NUSS','OASE','OBOE','OFEN','OPER','PAAR','PACK','PAKT','PAPA',
+        'PARK','PASS','PECH','PEIN','PELZ','PEST','PFAD','PIER','PILS','PLAN',
+        'PLUS','POET','POLE','POLO','POOL','PONY','PORE','PORT','POSE','POST',
+        'POTT','PROF','PULS','PUMP','PUTE','PUTZ','QUAL','QUIZ','RABE','RAND',
+        'RANG','RAPS','RAST','RAUB','RAUM','REAL','REBE','RECK','REHE','REIF',
+        'REIM','REIN','REST','RIFF','RIST','RITT','ROHR','ROSE','ROST','RUHM',
+        'RUIN','RUND','RUNE','RUTE','SAAT','SACK','SAFT','SAGE','SALZ','SAMT',
+        'SARG','SATT','SAUM','SEKT','SENF','SIEG','SILO','SIMS','SINN','SITZ',
+        'SOFA','SOHN','SOLE','SOLL','SOLO','SPAN','SPUR','STAB','STAR','STAU',
+        'STEG','STIL','SUCH','TAKT','TALK','TALG','TANG','TANK','TANZ','TEER',
+        'TEIL','TEST','TICK','TIEF','TIPP','TOLL','TOPF','TORE','TORF','TORT',
+        'TRAB','TRAM','TRAN','TRIO','TRIP','TROG','TRUG','TUBA','TURN','UFER',
+        'UNZE','URNE','VASE','VENE','VERS','VIEL','VIER','VOLK','VOLT','WABE',
+        'WADE','WAHL','WAHN','WARE','WARM','WART','WATT','WEHR','WEIN','WELK',
+        'WERK','WERT','WEST','WILD','WINK','WIRR','WITZ','WOHL','WOLF','WURF',
+        'WURM','YOGA','ZANK','ZAUM','ZAUN','ZEHN','ZELT','ZEUG','ZIMT','ZINK',
+        'ZINN','ZINS','ZOLL','ZONE','ZORN','ZOOM'
+      ],
+      5: [
+        'ABEND','ACHSE','ADLER','AHORN','ALARM','ALLEE','ALTAR','AMPEL','ANGEL','ANGST',
+        'ANKER','ANZUG','AREAL','ARCHE','ASCHE','ATLAS','BANDE','BARON','BASIS','BEERE',
+        'BELEG','BERUF','BESEN','BETON','BEUTE','BIBEL','BIBER','BIENE','BIEST','BIRKE',
+        'BLATT','BLECH','BLICK','BLIND','BLITZ','BLOCK','BLOND','BLUSE','BODEN','BOHNE',
+        'BORKE','BORTE','BRAND','BRAUN','BRAUT','BRIEF','BRISE','BRUCH','BUCHT','BUSCH',
+        'CHAOS','COUCH','DATEN','DEGEN','DELLE','DEPOT','DICHT','DOLCH','DRAHT','DRANG',
+        'DRECK','DROGE','DRUCK','DUNST','DURST','EBENE','ECHSE','EIGEN','EIMER','ELEND',
+        'EMAIL','ENGEL','ENZYM','ESSIG','ETAGE','EULEN','FABEL','FADEN','FAHNE','FAHRT',
+        'FALKE','FALTE','FAUNA','FAZIT','FEDER','FEIER','FEIND','FERNE','FEUER','FIBER',
+        'FILET','FLAIR','FLORA','FLUGS','FOLIE','FOLGE','FORST','FORUM','FRONT','FROST',
+        'FUNKE','GARDE','GEBET','GEIER','GEIGE','GEIST','GENIE','GENRE','GESTE','GILDE',
+        'GLANZ','GNADE','GRIFF','GRIMM','GRILL','GRIND','GRIPS','GROLL','GRUFT','GRUND',
+        'GUMMI','GUNST','GURKE','HALME','HANDY','HENNE','HILFE','HIRTE','HONIG','HOTEL',
+        'HUMUS','HUMOR','IDEEN','IMKER','IRREN','JACKE','JOLLE','JUBEL','JUNGE','KABEL',
+        'KAJAK','KAMEL','KAMPF','KANAL','KANNE','KANTE','KAPER','KAPPE','KARRE','KARTE',
+        'KELCH','KERBE','KETTE','KEULE','KIOSK','KLAGE','KLANG','KLAUE','KLEID','KLIMA',
+        'KLOTZ','KNABE','KNALL','KNAST','KNAUF','KNICK','KNIFF','KNOPF','KOBRA','KOHLE',
+        'KOMET','KONTO','KOPIE','KRACH','KRAKE','KRANK','KRANZ','KRAUT','KREBS','KREIS',
+        'KRONE','KRUME','KUGEL','KUNDE','KUNST','LACHS','LADEN','LAGER','LAICH','LAUGE',
+        'LAUNE','LEHRE','LEINE','LENDE','LESER','LIANE','LICHT','LIEGE','LILIE','LINDE',
+        'LINIE','LINSE','LITZE','LOCKE','LOGIK','LUCHS','LURCH','MACHT','MAFIA','MAGMA',
+        'MAGIE','MAHNE','MANGO','MARKE','MARKT','MASKE','MASSE','MATTE','MEISE','MENGE',
+        'MESSE','MEUTE','MIETE','MILBE','MINZE','MIXER','MODEM','MODEL','MOLKE','MONAT',
+        'MORAL','MULCH','MULDE','MUMIE','MUSIK','NABEL','NADEL','NARBE','NATUR','NEBEL',
+        'NELKE','NONNE','NOTIZ','NUDEL','OCHSE','OCKER','OLIVE','OPFER','ORGEL','OTTER',
+        'PAKET','PALME','PANIK','PANNE','PASTE','PATIN','PAUKE','PAUSE','PEDAL','PEGEL',
+        'PFAHL','PFALZ','PFAND','PFEIL','PFIFF','PFUND','PHASE','PILLE','PILOT','PINIE',
+        'PISTE','PLAGE','PLATZ','POKER','PREIS','PRINZ','PRISE','PROBE','PSALM','PUDEL',
+        'PUMPE','QUALM','QUARK','RACHE','RAMME','RAMPE','RANCH','RANKE','RATTE','RAUCH',
+        'RAUPE','REGAL','REIHE','REISE','RENTE','REUSE','RIEGE','RIESE','RINDE','RINNE',
+        'RITZE','ROBBE','ROMAN','ROUTE','RUBIN','RUDER','RUINE','RUMPF','RUNDE','SACHE',
+        'SALBE','SAMEN','SAUCE','SAUNA','SCHAF','SCHAL','SCHAU','SCHAR','SCHUB','SEGEN',
+        'SEIDE','SEIFE','SEITE','SEKTE','SENSE','SERIE','SESAM','SIRUP','SITTE','SOCKE',
+        'SORGE','SPALT','SPATZ','SPECK','SPIEL','SPORE','SPRIT','STADT','STALL','STAMM',
+        'STEIN','STERN','STICH','STIEL','STIER','STIFT','STIRN','STOCK','STOFF','STOLA',
+        'STOLZ','STOPP','STROM','STROH','STUBE','STUCK','STUFE','STURM','SUMPF','SUPPE',
+        'SZENE','TABAK','TALER','TANTE','TASSE','TEICH','TEMPO','THEKE','THESE','TIGER',
+        'TONNE','TORTE','TRANK','TREFF','TRICK','TROTZ','TRUHE','TRUNK','TULPE','TUMOR',
+        'ULTRA','VERSE','VISUM','WAAGE','WACHE','WAFFE','WAISE','WALZE','WANZE','WARZE',
+        'WEIDE','WEILE','WEISE','WEITE','WELLE','WERFT','WESPE','WINDE','WITWE','WONNE',
+        'WRACK','WUCHT','YACHT','ZEBRA','ZINNE','ZITAT','ZUNFT','ZUNGE','ZWANG','ZWEIG',
+        'ZWERG'
+      ],
+      6: [
+        'ABFALL','ABSATZ','ALLTAG','ANANAS','ANFANG','ANGLER','ANLAGE','ANORAK','ANREDE',
+        'ANSAGE','ANTEIL','ARBEIT','ARCHIV','AUSTER','BACKEN','BAGGER','BALKEN','BARREN',
+        'BARSCH','BASALT','BATZEN','BECHER','BECKEN','BEGINN','BENGEL','BESUCH','BESTIE',
+        'BETRAG','BEUTEL','BILANZ','BINDER','BIRKEN','BISSEN','BLENDE','BOHNEN','BONSAI',
+        'BORSTE','BRATEN','BRONZE','BRUDER','BUCKEL','BUNKER','CHEMIE','DACKEL','DAMAST',
+        'DELFIN','DICHTE','DIENER','DIESEL','DINKEL','DISTEL','DRACHE','DROHNE','EFFEKT',
+        'EICHEL','EINBAU','EMPORE','ESSENZ','FABRIK','FALKEN','FALTER','FERKEL','FESSEL',
+        'FETZEN','FILTER','FLADEN','FLANKE','FLIEGE','FLIESE','FLINTE','FLOCKE','FLUCHT',
+        'FORMEL','FROSCH','FURCHE','FURCHT','GALGEN','GARAGE','GEBIET','GEBISS','GEBURT',
+        'GEFAHR','GEHALT','GEHEIM','GEISEL','GELEIT','GEMACH','GENUSS','GERUCH','GESANG',
+        'GESETZ','GEWALT','GEWAND','GEWINN','GIPFEL','GISCHT','GLOCKE','GLOBUS','GONDEL',
+        'GRABEN','GRANIT','GRILLE','GRIPPE','GROTTE','GURKEN','HALTER','HANDEL','HANTEL',
+        'HAUFEN','HELFER','HERING','HIRSCH','HUMMEL','HUMMER','HUNGER','HUSTEN','IMPULS',
+        'INSEKT','JACKEN','KABINE','KACHEL','KAKADU','KAMERA','KANONE','KAPSEL','KARREN',
+        'KARTON','KASTEN','KERKER','KESSEL','KIRCHE','KLETTE','KLINGE','KNAPPE','KNOLLE',
+        'KNOTEN','KOBALT','KOFFER','KOLBEN','KONSUL','KORKEN','KOSMOS','KOSTEN','KRABBE',
+        'KRATER','KRIPPE','KUCHEN','KUPFER','LAMPEN','LAPPEN','LASTER','LASTEN','LATTEN',
+        'LAWINE','LEGION','LERCHE','LINEAL','LIPPEN','LIZENZ','MACHER','MAGNET','MANDEL',
+        'MANEGE','MAPPEN','MARDER','MARINE','MARSCH','MARMOR','MATSCH','MAUERN','MEDIUM',
+        'METEOR','MIEDER','MILIEU','MITTEL','MOLOCH','MORAST','MORGEN','MOTTEN','MULDEN',
+        'MUSKAT','MUSTER','NARREN','NATION','NATTER','NERVEN','NESTER','NICKEL','NISCHE',
+        'NUDELN','NUTZEN','OBLATE','OCHSEN','OLIVEN','ORDNER','ORGANE','PALAST','PANSEN',
+        'PANZER','PAPIER','PARFUM','PAUKEN','PERLEN','PERSON','PFEIFE','PILGER','PINSEL',
+        'PLAKAT','PLANET','PLANKE','POMMES','PORTAL','POSTEN','PULVER','PUNSCH','PUPPEN',
+        'QUASTE','RAKETE','RAMPEN','RANKEN','RANZEN','RAMSCH','RATTEN','RAUSCH','REFORM',
+        'REGION','REIHER','REITER','REKORD','RENNER','REPTIL','REVIER','RIEGEL','RIEMEN',
+        'RIPPEN','ROGGEN','ROLLER','RUINEN','RUNZEL','RUTSCH','SALBEN','SCHALE','SCHEIN',
+        'SCHERZ','SCHIFF','SCHILD','SCHIRM','SCHLAF','SCHNEE','SCHROT','SCHUHE','SCHULD',
+        'SCHURZ','SCHUSS','SCHWUR','SEELEN','SEGLER','SEHNEN','SEIDEN','SEUCHE','SICHEL',
+        'SIEGEL','SIGNAL','SOCKEL','SPECHT','SPEISE','STANGE','STAPEL','STATUE','STEUER',
+        'STIMME','STORCH','STRAND','STREIT','STRICH','STUFEN','SUCHER','SYMBOL','TAPETE',
+        'TAUBEN','TEMPEL','THEMEN','TRACHT','TRAUER','TREPPE','TRESOR','TRESEN','TRUPPE',
+        'TUGEND','TULPEN','TUNDRA','UMFANG','UNFALL','VEREIN','VESPER','VISIER','VULKAN',
+        'WAFFEL','WALZER','WANDEL','WAPPEN','WEIDEN','WEIZEN','WESPEN','WINKEL','WIRBEL',
+        'WUNDER','WURZEL','ZAPFEN','ZAUBER','ZEMENT','ZENSUR','ZIERDE','ZIRKEL','ZUSATZ',
+        'ZWINGE'
+      ],
+      7: [
+        'ABFAHRT','ABSICHT','ABSTAND','ABSTIEG','ACHTUNG','ADAPTER','ADMIRAL','ALKOHOL',
+        'ANBLICK','ANDRANG','ANFRAGE','ANGEBOT','ANKUNFT','ANNAHME','ANPROBE','ANRECHT',
+        'ANSTALT','ANSTIEG','ANTENNE','ANTWORT','AUFSATZ','AUFTRAG','AUSGABE','AUSFALL',
+        'AUSLAGE','AUSREDE','AUSSAGE','AUSWAHL','AUSZEIT','AUTOMAT','BANDAGE','BANKETT',
+        'BASTLER','BEAMTER','BEIFALL','BEITRAG','BEREICH','BERGBAU','BESTECK','BETTLER',
+        'BETTUCH','BILDUNG','BLUTUNG','BOTTICH','BUCHUNG','DENKMAL','DIAMANT','DISKURS',
+        'DREHUNG','DROHUNG','EHEFRAU','EINBAND','EINFALT','EINFALL','EINHEIT','EINKAUF',
+        'EINSATZ','EINWAND','EINWURF','EISBERG','ELEMENT','EMPFANG','ENTWURF','ERDNUSS',
+        'FESTUNG','FISCHER','FLAMMEN','FLASCHE','FLECKEN','FLEISCH','FLIEDER','FRIEDEN',
+        'GARDINE','GARNELE','GATTUNG','GEDICHT','GELENKE','GEMISCH','GENOSSE','GERIPPE',
+        'GESICHT','GESTALT','GESTANK','GEWICHT','GEWINDE','GRANATE','GROTTEN','HALTUNG',
+        'HARPUNE','HEILUNG','HEIMWEG','HEMMUNG','HOCHMUT','IMPFUNG','KACHELN','KALIBER',
+        'KAMILLE','KANTINE','KANZLER','KAROTTE','KASKADE','KATALOG','KETCHUP','KLAVIER',
+        'KLINGEN','KLOSTER','KNOSPEN','KOLIBRI','KOLONNE','KOMFORT','KOMPLEX','KONSOLE',
+        'KONTAKT','KONZEPT','KONZERN','KORALLE','KRABBEN','KRATZER','KREATUR','KREMPEL',
+        'KUTSCHE','LEKTION','LENKRAD','LEXIKON','LORBEER','MANDELN','MANGOLD','MATERIE',
+        'MEDIZIN','MELDUNG','MELODIE','MEMBRAN','MERKMAL','MESSING','MILLION','MISSION',
+        'MITGIFT','MITTLER','MONARCH','MONTAGE','MORCHEL','NAHRUNG','NEIGUNG','NEULING',
+        'NORDSEE','OBERARM','OBELISK','OKTOPUS','PAPAGEI','PARASIT','PARTNER','PASSAGE',
+        'PASTETE','PELIKAN','PENSION','PINGUIN','PLANUNG','PLASTIK','PLUNDER','POLIZEI',
+        'PORTIER','POSTAMT','PREDIGT','PRINZEN','PROBLEM','PRODUKT','PROJEKT','PROPHET',
+        'PROTEIN','PROZENT','QUARTAL','RATHAUS','REKLAME','RESERVE','RETTUNG','REVOLTE',
+        'ROBOTER','ROSETTE','SAMSTAG','SANDALE','SCHADEN','SCHEIBE','SCHEUNE','SCHELLE',
+        'SCHERBE','SCHLEIM','SCHLITZ','SCHLOSS','SCHLUSS','SCHMALZ','SCHMELZ','SCHMIED',
+        'SCHMUCK','SCHNAPS','SCHONER','SCHRECK','SCHREIN','SCHRIFT','SCHWANZ','SCHWEIN',
+        'SCHWERT','SCHWUNG','SEEMANN','SEGMENT','SENATOR','SENDUNG','SIEDLER','SKELETT',
+        'SPALTEN','SPRACHE','SPRUDEL','STATION','STECKER','STOLLEN','STRASSE','STRECKE',
+        'STRUMPF','STUMMEL','STUDENT','TAMBOUR','TECHNIK','TEILUNG','TELEFON','TERRAIN',
+        'TOCHTER','TORPEDO','TRAUBEN','TREFFEN','TREIBEN','TRIUMPH','TROMMEL','TRUPPEN',
+        'TURNIER','UMBRUCH','UMFRAGE','UMSTAND','UNIFORM','UNRECHT','VERBAND','VERDECK',
+        'VERLUST','VERSION','VERTRAG','VIERECK','VIOLINE','VITAMIN','VORLAGE','WALNUSS',
+        'WARNUNG','WARTUNG','WEBEREI','WECHSEL','WILDNIS','WIMPERN','WINDELN','WIRKUNG',
+        'WOHNUNG','ZAHLUNG','ZENTNER','ZITRONE','ZOLLAMT','ZUKUNFT','ZUSTAND'
+      ]
     };
+
+    // Build dictionary Sets (solutions + extra words) for O(1) lookup
+    const DICTIONARY = {};
+    for (const len of [4,5,6,7]) {
+      const words = new Set(SOLUTIONS[len]);
+      if (DICT_RAW[len]) DICT_RAW[len].forEach(w => words.add(w));
+      DICTIONARY[len] = words;
+    }
 
     // ── State ──
-    let solution, currentRow, currentCol, gameOver, revealing, tipUsed;
+    let solution, currentRow, currentCol, gameOver, revealing, wordLength;
     let fireworksId = null;
 
     // ── Audio ──
@@ -603,15 +802,34 @@
       [523,659,784,1047].forEach((f,i) => setTimeout(() => playTone(f,0.25,0.07), i*140));
     }
 
+    // ── Tile sizing ──
+    function getTileSize() {
+      const maxW = Math.min(window.innerWidth - 30, 500);
+      const gap = 5;
+      const size = Math.min(62, Math.floor((maxW - (wordLength - 1) * gap) / wordLength));
+      return Math.max(36, size);
+    }
+    function getTileFont(tileSize) {
+      if (tileSize >= 56) return '2rem';
+      if (tileSize >= 48) return '1.6rem';
+      if (tileSize >= 40) return '1.4rem';
+      return '1.2rem';
+    }
+
     // ── Board ──
     function buildBoard() {
       const b = document.getElementById('board'); b.innerHTML = '';
+      const tileSize = getTileSize();
+      const tileFont = getTileFont(tileSize);
       for (let r = 0; r < 6; r++) {
         const row = document.createElement('div');
         row.className = 'row'; row.id = 'row-'+r;
-        for (let c = 0; c < 5; c++) {
+        row.style.gridTemplateColumns = 'repeat('+wordLength+', '+tileSize+'px)';
+        for (let c = 0; c < wordLength; c++) {
           const t = document.createElement('div');
           t.className = 'tile'; t.id = 'tile-'+r+'-'+c;
+          t.style.setProperty('--tile-size', tileSize+'px');
+          t.style.setProperty('--tile-font', tileFont);
           row.appendChild(t);
         }
         b.appendChild(row);
@@ -645,7 +863,7 @@
       if (gameOver || revealing) return;
       if (key === 'ENTER') return submitGuess();
       if (key === 'DEL') return deleteLetter();
-      if (/^[A-Z]$/.test(key) && currentCol < 5) addLetter(key);
+      if (/^[A-Z]$/.test(key) && currentCol < wordLength) addLetter(key);
     }
     function addLetter(l) {
       playClick();
@@ -658,19 +876,32 @@
       t.textContent = ''; t.classList.remove('filled');
     }
     function submitGuess() {
-      if (currentCol < 5) { shakeRow(currentRow); showToast('Zu wenig Buchstaben!'); return; }
+      if (currentCol < wordLength) {
+        shakeRow(currentRow);
+        showToast('Zu wenig Buchstaben!');
+        return;
+      }
       let guess = '';
-      for (let c = 0; c < 5; c++) guess += document.getElementById('tile-'+currentRow+'-'+c).textContent;
+      for (let c = 0; c < wordLength; c++) guess += document.getElementById('tile-'+currentRow+'-'+c).textContent;
+
+      // Dictionary check
+      if (!DICTIONARY[wordLength].has(guess)) {
+        shakeRow(currentRow);
+        showToast('Kein gueltiges deutsches Wort!');
+        return;
+      }
+
       revealRow(currentRow, evaluate(guess, solution), guess);
     }
 
-    // ── Wordle-Auswertung ──
+    // ── Wordle evaluation ──
     function evaluate(guess, sol) {
-      const res = Array(5).fill('absent'), s = [...sol], g = [...guess];
-      for (let i = 0; i < 5; i++) {
+      const len = sol.length;
+      const res = Array(len).fill('absent'), s = [...sol], g = [...guess];
+      for (let i = 0; i < len; i++) {
         if (g[i] === s[i]) { res[i] = 'correct'; s[i] = null; g[i] = null; }
       }
-      for (let i = 0; i < 5; i++) {
+      for (let i = 0; i < len; i++) {
         if (!g[i]) continue;
         const idx = s.indexOf(g[i]);
         if (idx !== -1) { res[i] = 'present'; s[idx] = null; }
@@ -681,7 +912,7 @@
     // ── Reveal ──
     function revealRow(row, result, guess) {
       revealing = true;
-      for (let c = 0; c < 5; c++) {
+      for (let c = 0; c < wordLength; c++) {
         const tile = document.getElementById('tile-'+row+'-'+c);
         setTimeout(() => {
           playFlip(); tile.classList.add('flip');
@@ -692,11 +923,10 @@
         updateKeyboard(guess, result);
         const won = result.every(r => r === 'correct');
         if (won) {
-          for (let c = 0; c < 5; c++)
+          for (let c = 0; c < wordLength; c++)
             setTimeout(() => document.getElementById('tile-'+row+'-'+c).classList.add('bounce'), c*100);
           const basePoints = 60 - currentRow * 10;
-          const tipPenalty = tipUsed ? 10 : 0;
-          const points = Math.max(0, basePoints - tipPenalty);
+          const points = Math.max(0, basePoints);
           setTimeout(() => { playWin(); showWin(points, currentRow + 1, currentRow === 0); }, 600);
           gameOver = true;
         } else if (currentRow >= 5) {
@@ -704,13 +934,13 @@
           gameOver = true;
         }
         currentRow++; currentCol = 0; revealing = false;
-      }, 5 * 300 + 500);
+      }, wordLength * 300 + 500);
     }
 
     // ── Keyboard update ──
     const PRIO = { correct: 3, present: 2, absent: 1 };
     function updateKeyboard(guess, result) {
-      for (let i = 0; i < 5; i++) {
+      for (let i = 0; i < wordLength; i++) {
         const key = document.getElementById('key-'+guess[i]);
         if (!key) continue;
         const cur = key.dataset.state || '';
@@ -734,37 +964,6 @@
       toastTimer = setTimeout(() => t.classList.remove('show'), 1500);
     }
 
-    // ── Tip flow ──
-    function onTipClick() {
-      if (gameOver || revealing) return;
-      if (tipUsed) {
-        // Already used → just show the hint again
-        showTipDetail();
-        return;
-      }
-      document.getElementById('tip-confirm-overlay').classList.add('show');
-    }
-
-    function cancelTip() {
-      document.getElementById('tip-confirm-overlay').classList.remove('show');
-    }
-
-    function confirmTip() {
-      document.getElementById('tip-confirm-overlay').classList.remove('show');
-      tipUsed = true;
-      document.getElementById('tip-btn').classList.add('used');
-      showTipDetail();
-    }
-
-    function showTipDetail() {
-      document.getElementById('tip-detail-text').textContent = EXTRA[solution];
-      document.getElementById('tip-detail-overlay').classList.add('show');
-    }
-
-    function closeTip() {
-      document.getElementById('tip-detail-overlay').classList.remove('show');
-    }
-
     function closeFact() {
       document.getElementById('fact-overlay').classList.remove('show');
     }
@@ -773,17 +972,16 @@
     function showWin(points, attempts, isFirstAttempt) {
       const geniusEl = document.getElementById('win-genius');
       if (isFirstAttempt) {
-        geniusEl.textContent = 'Du Genie! Herzlichen Gl\u00FCckwunsch! Dein Erstversuch war korrekt!';
+        geniusEl.textContent = 'Du Genie! Herzlichen Glueckwunsch! Dein Erstversuch war korrekt!';
       } else {
         geniusEl.textContent = '';
       }
       document.getElementById('win-points').textContent = points + ' Punkte';
       let sub = 'Geschafft in ' + attempts + (attempts === 1 ? ' Versuch' : ' Versuchen');
-      if (tipUsed) sub += ' (Tipp genutzt: -10)';
+      sub += ' (' + wordLength + ' Buchstaben)';
       document.getElementById('win-sub').textContent = sub;
       document.getElementById('win-overlay').classList.add('show');
       startFireworks();
-      // After fireworks (~6s), show fun fact
       setTimeout(() => {
         document.getElementById('win-overlay').classList.remove('show');
         stopFireworks();
@@ -794,7 +992,6 @@
     // ── Lose popup ──
     function showLose() {
       document.getElementById('lose-word').textContent = solution;
-      document.getElementById('lose-hint').textContent = '(' + HINTS[solution] + ')';
       document.getElementById('lose-overlay').classList.add('show');
     }
 
@@ -860,19 +1057,28 @@
       c.getContext('2d').clearRect(0, 0, c.width, c.height);
     }
 
-    // ── Restart ──
+    // ── Restart with shuffled word length ──
     function restartGame() {
       document.getElementById('win-overlay').classList.remove('show');
       document.getElementById('lose-overlay').classList.remove('show');
-      document.getElementById('tip-confirm-overlay').classList.remove('show');
-      document.getElementById('tip-detail-overlay').classList.remove('show');
       document.getElementById('fact-overlay').classList.remove('show');
       stopFireworks();
-      solution = WORDS[Math.floor(Math.random() * WORDS.length)];
-      document.getElementById('hint-text').textContent = HINTS[solution];
-      document.getElementById('tip-btn').classList.remove('used');
+
+      // Pick a new word length (different from current if possible)
+      const lengths = [4, 5, 6, 7];
+      let newLen;
+      do {
+        newLen = lengths[Math.floor(Math.random() * lengths.length)];
+      } while (newLen === wordLength && lengths.length > 1);
+      wordLength = newLen;
+
+      solution = SOLUTIONS[wordLength][Math.floor(Math.random() * SOLUTIONS[wordLength].length)];
+
+      document.getElementById('letter-badge').textContent = wordLength + ' Buchstaben';
+      document.getElementById('subtitle').textContent = 'Errate das ' + wordLength + '-Buchstaben-Wort in 6 Versuchen';
+
       currentRow = 0; currentCol = 0;
-      gameOver = false; revealing = false; tipUsed = false;
+      gameOver = false; revealing = false;
       buildBoard(); buildKeyboard();
     }
 
@@ -891,6 +1097,7 @@
     });
 
     // ── Init ──
+    wordLength = 0; // force different on first start
     restartGame();
   </script>
 </body>
